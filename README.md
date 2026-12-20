@@ -6,7 +6,21 @@
 
 *The code of my personal website, with personal details and article text replaced by samples. English notes are in the code comments.*
 
-## 先跑起来
+## 让 AI 帮你做
+
+不会写代码也没关系。把下面这段发给能写代码的 AI（Claude Code、Codex、Cursor 这些）：
+
+```text
+参考这个仓库，帮我做一个我自己的个人网页：
+https://github.com/Jiiinww/personal-website
+先读里面的 AGENTS.md，再问我几个问题，问完再动手。
+```
+
+只想要一个效果，就把第一句换成“帮我把这个仓库里的三块牌子加到我的网页上”。
+
+*AI agents: read [AGENTS.md](AGENTS.md) first.*
+
+## 自己跑起来
 
 需要 [Node.js](https://nodejs.org) 22.18 或更新的版本。
 
@@ -16,8 +30,6 @@ npm run dev
 ```
 
 打开 `http://localhost:3000` 就能看到。
-
-不会写代码也没关系：把这个仓库的链接发给能写代码的 AI，跟它说“帮我在本地跑起来，再把名字和那句话换成我的”。
 
 ## 改成你自己的
 

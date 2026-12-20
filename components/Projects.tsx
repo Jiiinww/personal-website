@@ -615,15 +615,15 @@ const Projects: React.FC = () => {
                     {/* PROJECT Title Section */}
                     <section className="font-shadows shrink-0 w-[85vw] md:w-[80vw] h-full flex flex-col justify-center items-center relative select-none pl-[15vw] md:pl-[20vw]">
                         <div className="relative group cursor-default">
-                            <button onMouseEnter={() => handleMouseEnter(0)} onClick={() => scrollToProject(0)} className={`${getCircleBtnClass(0)} -top-8 -left-6`}>01</button>
-                            <button onMouseEnter={() => handleMouseEnter(1)} onClick={() => scrollToProject(1)} className={`${getCircleBtnClass(1)} -top-8 -right-6`}>02</button>
+                            {PROJECT_DATA[0] && <button onMouseEnter={() => handleMouseEnter(0)} onClick={() => scrollToProject(0)} className={`${getCircleBtnClass(0)} -top-8 -left-6`}>01</button>}
+                            {PROJECT_DATA[1] && <button onMouseEnter={() => handleMouseEnter(1)} onClick={() => scrollToProject(1)} className={`${getCircleBtnClass(1)} -top-8 -right-6`}>02</button>}
                             
                             <h1 className="text-[5rem] md:text-[7rem] font-black tracking-tighter text-center leading-[0.8]">
                                 PRO<br/>JECT
                             </h1>
 
-                            <button onMouseEnter={() => handleMouseEnter(2)} onClick={() => scrollToProject(2)} className={`${getCircleBtnClass(2)} -bottom-8 -left-6`}>03</button>
-                            <button onMouseEnter={() => handleMouseEnter(3)} onClick={() => scrollToProject(3)} className={`${getCircleBtnClass(3)} -bottom-8 -right-6`}>04</button>
+                            {PROJECT_DATA[2] && <button onMouseEnter={() => handleMouseEnter(2)} onClick={() => scrollToProject(2)} className={`${getCircleBtnClass(2)} -bottom-8 -left-6`}>03</button>}
+                            {PROJECT_DATA[3] && <button onMouseEnter={() => handleMouseEnter(3)} onClick={() => scrollToProject(3)} className={`${getCircleBtnClass(3)} -bottom-8 -right-6`}>04</button>}
 
                             {/* Hover Preview Overlay */}
                             <div

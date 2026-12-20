@@ -64,9 +64,10 @@ test('the minutes to read match the text, in the list and on the page', () => {
 test('the sections the heroes point to are there', () => {
   const read = (slug, f) => fs.readFileSync(new URL(`../lab/${slug}/${f}`, import.meta.url), 'utf8');
   const list = (slug, name) => new Function(`return ${read(slug, 'hero.js').match(new RegExp(`const ${name} = (\\[[\\s\\S]*?\\n *\\]);`))[1]}`)();
+  const has = (slug) => ARTICLES.some((a) => a.slug === slug); // a sample piece may have been taken out
   const links = {
-    'douyin-interest-cards': list('douyin-interest-cards', 'WHO').map((w) => ({ to: w[2] })),
-    'agent-harness-evals': list('agent-harness-evals', 'PARTS').map((p) => ({ to: p.id })),
+    ...(has('douyin-interest-cards') && { 'douyin-interest-cards': list('douyin-interest-cards', 'WHO').map((w) => ({ to: w[2] })) }),
+    ...(has('agent-harness-evals') && { 'agent-harness-evals': list('agent-harness-evals', 'PARTS').map((p) => ({ to: p.id })) }),
   };
   for (const [slug, all] of Object.entries(links)) {
     const html = read(slug, 'index.html');
