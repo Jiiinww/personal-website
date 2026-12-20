@@ -1,0 +1,168 @@
+/*
+ * Hero for the interest-cards piece. Instead of the shared sunrise rim: a sentence on one side, on the other a
+ * phone whose feed stops on a card that sentence made, and you play it. Around them, the platforms and startups that
+ * want it, by their own logos. hero.js builds, places and drives it. Night in dark mode, paper in light mode.
+ */
+.hero--ic {
+  --ic-line: rgba(255, 255, 255, 0.2);
+  --ic-soft: rgba(255, 255, 255, 0.6);
+  --ic-card: #F9F7F2; --ic-card-ink: #141413; /* a card is the opposite of the page, so it stands out of the feed */
+  --ic-vid: #1a1a19;
+  --ic-glow: rgba(255, 77, 77, 0.1);
+  --ic-ease: cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+html:not(.dark) .hero--ic {
+  --ic-line: rgba(20, 20, 19, 0.2);
+  --ic-soft: rgba(20, 20, 19, 0.62);
+  --ic-card: #141413; --ic-card-ink: #F9F7F2;
+  --ic-vid: #efece4;
+  --ic-glow: rgba(255, 77, 77, 0.09);
+}
+
+/* The words sit high and together: the name on two lines, the links, and the contents right under them instead of
+   at the bottom of the window, so the gap never grows with the window. */
+.hero--ic .hero__name { max-width: 8.6em; }
+@media (max-width: 999px) {
+  .hero--ic .hero__date { margin-top: 92px; }
+  .hero--ic .hero__name { margin-top: 20px; }
+  .hero--ic .hero__title { margin-top: 16px; }
+  .hero--ic .hero__watch { margin-top: 16px; }
+}
+@media (min-width: 1000px) {
+  .hero--ic .hero__date { margin-top: clamp(80px, 11.5vh, 150px); }
+  .hero--ic .hero__name { margin-top: 22px; }
+  .hero--ic .hero__title { margin-top: 20px; }
+  .hero--ic .hero__watch { margin-top: 18px; }
+  .hero--ic .toc { margin: clamp(30px, 5.5vh, 64px) 0 auto; width: min(100%, 25rem); padding-bottom: 72px; }
+  .hero--ic .toc li { padding: 2.5px 0; }
+}
+
+/* ---------- Background: who is after it (hero.js places and moves them) ---------- */
+.ic-defs { position: absolute; }
+.ic-glow { position: absolute; left: 50%; top: 66%; width: 120vw; height: 55vh; translate: -50% -50%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--ic-glow), transparent 70%); }
+.hero--ic > .ic-field { position: absolute; inset: 0; z-index: -1; pointer-events: none; font-family: var(--sans); animation: ic-fade 1.4s ease 1.2s both; }
+@keyframes ic-fade { from { opacity: 0; } }
+.ic-who { --s: calc(54px * var(--k)); position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 4px; pointer-events: auto; will-change: transform; color: inherit; opacity: 0.34; transition: opacity 0.35s ease, color 0.35s ease; }
+.ic-who i { width: var(--s); height: calc(var(--s) * var(--ar)); background: currentColor; -webkit-mask: var(--art) center / var(--s) var(--s) no-repeat; mask: var(--art) center / var(--s) var(--s) no-repeat; } /* the art is square; the box is cropped to the logo */
+.ic-who span { font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; transition: opacity 0.2s; }
+.ic-who em { margin-left: 3px; font-style: normal; font-weight: 500; opacity: 0.75; }
+@media (hover: hover) { .ic-who:hover { opacity: 1; color: var(--accent-ink); } }
+.ic-who:focus-visible { opacity: 1; outline: 1.5px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+/* Red: all of them, all there */
+.ic-field.is-go .ic-who:not(:last-child) { opacity: 1; transition-duration: 0.12s; }
+.ic-field.is-go .ic-who:not(:last-child) span { opacity: 0; }
+.ic-who.is-in { opacity: 0; pointer-events: none; }
+
+/* ---------- Left: from a sentence to the feed ---------- */
+.hero--ic > .ic-stage { position: absolute; inset: 0; z-index: 2; pointer-events: none; animation: none; font-family: var(--sans); text-align: left; }
+.ic-make, .ic-phone { position: absolute; animation: ic-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.05s both; }
+.ic-phone { animation-delay: 1.18s; }
+@keyframes ic-in { from { opacity: 0; translate: 0 14px; } }
+.ic-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ic-say { margin: 0 0 22px; min-height: 6.1em; padding: 15px 18px 16px; border-radius: 18px 18px 18px 5px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 600; line-height: 1.5; letter-spacing: 0.005em; }
+html[data-lang='zh'] .ic-say { min-height: 4.95em; font-size: 18px; }
+.ic-say__t::after { content: ''; display: inline-block; width: 2px; height: 1.05em; margin: 0 -5px 0 3px; vertical-align: -0.16em; background: currentColor; animation: ic-caret 1s steps(1) infinite; }
+@keyframes ic-caret { 50% { opacity: 0; } }
+.ic-steps { list-style: none; margin: 0; padding: 0 0 0 4px; }
+.ic-steps li { position: relative; padding: 0 0 18px 26px; opacity: 0.38; transition: opacity 0.5s ease; }
+.ic-steps li:last-child { padding-bottom: 0; }
+.ic-steps li::before { content: ''; position: absolute; left: 0; top: 5px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; background: var(--bg); transition: background-color 0.4s, border-color 0.4s, box-shadow 0.4s; }
+.ic-steps li:not(:last-child)::after { content: ''; position: absolute; left: 5.5px; top: 20px; bottom: -3px; width: 1px; background: currentColor; transform: scaleY(0.001); transform-origin: 50% 0; transition: transform 0.6s var(--ic-ease); }
+.ic-steps li.is-on { opacity: 1; }
+.ic-steps li.is-on:has(+ .is-on)::after { transform: none; }
+.ic-steps li.is-now::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px rgba(255, 77, 77, 0.18); }
+.ic-steps b { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.ic-steps li > span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; color: var(--ic-soft); }
+
+/* ---------- Right: the phone ---------- */
+.ic-phone { width: 250px; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.ic-screen { position: relative; width: 100%; height: 430px; border-radius: 34px; overflow: hidden; background: var(--ic-vid); touch-action: pan-x; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 0 0 1.5px currentColor, 0 0 0 8px var(--bg), 0 0 0 9px var(--ic-line), 0 30px 70px -24px rgba(0, 0, 0, 0.65); }
+.ic-strip { --p: 0; --d: 0px; height: 100%; transform: translateY(calc(var(--p) * -100% + var(--d))); transition: transform 0.68s cubic-bezier(0.5, 0, 0.12, 1); }
+.ic-strip.is-quick { transition: none; }
+.ic-page { position: relative; height: 100%; overflow: hidden; }
+.ic-page--v { background: var(--ic-vid); }
+.ic-page--v .ic-vid { opacity: 0.62; }
+.ic-rail { position: absolute; right: 13px; bottom: 92px; display: grid; gap: 17px; }
+.ic-rail i { width: 21px; height: 21px; border-radius: 50%; border: 1.5px solid currentColor; background: var(--ic-vid); }
+.ic-cap { position: absolute; left: 18px; bottom: 26px; display: grid; gap: 8px; }
+.ic-cap i { width: 118px; height: 8px; border-radius: 99px; background: currentColor; box-shadow: 0 0 0 6px var(--ic-vid); }
+.ic-cap i + i { width: 74px; opacity: 0.6; }
+
+.ic-play { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; margin: 0; padding: 22px 22px 24px; border: 0; border-radius: 0; text-align: left; font-family: var(--sans); cursor: pointer;
+  background: var(--ic-card); color: var(--ic-card-ink); touch-action: pan-x; -webkit-tap-highlight-color: transparent; }
+.ic-play.is-static { cursor: default; }
+.ic-play:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; border-radius: 34px; }
+.ic-chip { align-self: flex-start; padding: 5px 10px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; line-height: 1.2; }
+.ic-msg { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; width: 100%; }
+.ic-big { margin-bottom: auto; padding-top: 20px; font-size: 46px; font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; }
+html[data-lang='zh'] .ic-big { font-size: 56px; letter-spacing: -0.02em; line-height: 1.14; }
+.ic-num { margin-bottom: auto; padding-top: 22px; font-size: 68px; font-weight: 700; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.ic-num small { margin-left: 5px; font-size: 18px; font-weight: 600; letter-spacing: 0; }
+.ic-note { font-size: 13px; line-height: 1.5; }
+.ic-go { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; padding: 13px 0; border-radius: 99px; background: var(--ic-card-ink); color: var(--ic-card); font-size: 14px; font-weight: 600; line-height: 1.2; transition: background-color 0.2s, color 0.2s; }
+.ic-go > i { font-style: normal; opacity: 0.6; font-weight: 500; }
+@media (hover: hover) { .ic-play:hover .ic-go { background: var(--accent); color: #fff; } }
+.hero--ic.is-ready .ic-page[data-s='idle'] .ic-go { animation: ic-ask 2.2s ease-in-out infinite; }
+@keyframes ic-ask { 0%, 60%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0); } 30% { box-shadow: 0 0 0 7px rgba(255, 77, 77, 0.35); } }
+/* Waiting: the card goes as dark as it gets. Red: the whole screen, at once */
+.ic-page[data-s='wait'] .ic-play { background: #0c0c0c; color: rgba(255, 255, 255, 0.72); }
+html:not(.dark) .ic-page[data-s='wait'] .ic-play { background: #000; }
+.ic-page[data-s='go'] .ic-play { background: #FF2E2E; color: #fff; }
+.ic-page[data-s='go'] .ic-big { font-size: 96px; }
+.ic-page[data-s='go'] .ic-chip { background: #fff; color: #E02020; }
+.hero--ic.is-go .ic-screen { box-shadow: 0 0 0 1.5px #FF2E2E, 0 0 0 8px var(--bg), 0 0 0 9px rgba(255, 77, 77, 0.5), 0 0 110px 10px rgba(255, 46, 46, 0.45); }
+.ic-page[data-s='early'] .ic-play { animation: ic-shake 0.4s ease; }
+@keyframes ic-shake { 20% { translate: -7px 0; } 45% { translate: 6px 0; } 70% { translate: -3px 0; } }
+.ic-page[data-s='run'] .ic-chip::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: #fff; animation: ic-caret 1s steps(1) infinite; }
+/* Your time on the two seconds Douyin looks at */
+.ic-scale { position: relative; display: flex; justify-content: space-between; width: 100%; margin-bottom: 12px; padding-top: 16px; font-size: 11px; line-height: 1; }
+.ic-scale::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 3px; border-radius: 9px; background: currentColor; opacity: 0.2; }
+.ic-scale i { position: absolute; left: 0; top: 4px; width: var(--at); height: 3px; border-radius: 9px; background: var(--accent); animation: ic-grow 0.5s var(--ic-ease) both; transform-origin: 0 50%; }
+.ic-scale i::after { content: ''; position: absolute; right: -5px; top: -4px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+@keyframes ic-grow { from { transform: scaleX(0); } }
+.ic-scale em { font-style: normal; opacity: 0.6; }
+.ic-l { margin: 20px 0 8px; font-size: 13px; font-weight: 600; }
+.ic-play input { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid currentColor; border-radius: 12px; background: transparent; color: inherit; color-scheme: light; font: 600 15px/1.2 var(--sans); }
+html:not(.dark) .ic-play input { color-scheme: dark; }
+.ic-play input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.is-static .ic-msg { justify-content: flex-start; }
+.ic-days { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; }
+.ic-days .ic-num { margin-bottom: 8px; font-size: 60px; }
+
+.ic-next { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; padding: 9px 16px 9px 13px; border: 1px solid var(--ic-line); border-radius: 99px; background: var(--bg); color: inherit; cursor: pointer; font: 600 12px/1.2 var(--sans); white-space: nowrap; transition: border-color 0.3s, color 0.3s; }
+.ic-next svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.4s var(--ic-ease); }
+@media (hover: hover) { .ic-next:hover { border-color: var(--accent); color: var(--accent-ink); } }
+@media (hover: hover) { .ic-next:hover svg { transform: translateY(-3px); } }
+.ic-next:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
+
+/* ---------- Smaller windows ---------- */
+/* Short laptop windows: a slightly smaller phone, so it ends on the first screen */
+@media (min-width: 1000px) and (max-height: 760px) {
+  .ic-screen { height: 380px; } .ic-phone { width: 226px; }
+  .ic-num { font-size: 58px; } .ic-play { padding: 18px 18px 20px; }
+}
+@media (min-width: 1000px) and (max-width: 1239px) { .ic-phone { width: 222px; } .ic-screen { height: 388px; } .ic-play { padding: 18px 18px 20px; } .ic-num { font-size: 56px; } html[data-lang='zh'] .ic-big { font-size: 50px; } .ic-say, html[data-lang='zh'] .ic-say { font-size: 15.5px; } }
+.hero--ic.is-top .ic-screen { height: 370px; }
+.hero--ic.is-top .ic-phone { width: 222px; }
+.hero--ic.is-top .ic-play { padding: 18px 18px 20px; }
+.hero--ic.is-top .ic-num { font-size: 56px; }
+.hero--ic.is-top .ic-say { font-size: 16px; }
+/* Phones: smaller logos, no words under them */
+.hero--ic.is-one .ic-who { --s: calc(30px * var(--k)); }
+.hero--ic.is-one .ic-who span { display: none; }
+.hero--ic.is-top:not(.is-one) .ic-who { --s: calc(42px * var(--k)); }
+/* Phones: the sentence on top, the three steps in one line under it, then the feed */
+.hero--ic.is-one .ic-say, html[data-lang='zh'] .hero--ic.is-one .ic-say { min-height: 0; height: 3em; box-sizing: content-box; margin-bottom: 12px; padding: 11px 15px 12px; font-size: 15px; }
+.hero--ic.is-one .ic-steps { display: flex; justify-content: space-between; gap: 8px; padding: 0 2px; }
+.hero--ic.is-one .ic-steps li { padding: 0 0 0 14px; }
+.hero--ic.is-one .ic-steps li::before { width: 6px; height: 6px; top: 4px; }
+.hero--ic.is-one .ic-steps li::after, .hero--ic.is-one .ic-steps li > span { display: none; }
+.hero--ic.is-one .ic-steps b { font-size: 11px; white-space: nowrap; }
+.hero--ic.is-one .ic-phone { width: min(260px, 72vw); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-make, .ic-phone, .ic-say__t::after, .hero--ic > .ic-field, .ic-scale i, .hero--ic .ic-go { animation: none !important; }
+  .ic-strip { transition: none; }
+}

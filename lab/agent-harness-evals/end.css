@@ -1,0 +1,39 @@
+/* The foot of the harness piece: the hero's loop, small (end.js draws and drives it). Follows the page theme. */
+.hx-end { width: min(100%, 440px); margin: 0 auto; aspect-ratio: 360 / 230; font-family: var(--sans); user-select: none; -webkit-user-select: none; }
+.hx-end__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hx-end__ring { fill: none; stroke: var(--ink); stroke-opacity: 0.32; stroke-width: 1; }
+.hx-end__back { fill: none; stroke: var(--ink); stroke-opacity: 0.36; stroke-width: 1; stroke-dasharray: 3 4; }
+.hx-end__arrow { fill: none; stroke: var(--ink); stroke-opacity: 0.4; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.hx-end__tail { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+.hx-end__node circle { fill: var(--bg); stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 1; transition: fill 0.3s, stroke 0.3s; }
+.hx-end__node text { font: 600 9.5px var(--sans); fill: var(--ink); text-anchor: middle; opacity: 0.75; transition: fill 0.3s; }
+.hx-end__node.is-on circle { fill: var(--accent); stroke: var(--accent); stroke-opacity: 1; }
+.hx-end__node.is-on text { fill: #fff; opacity: 1; }
+
+.hx-end__lbl { position: absolute; translate: 0 -50%; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; color: var(--soft); transition: color 0.3s; pointer-events: none; }
+.hx-end__lbl.is-l { translate: -100% -50%; }
+.hx-end__lbl.is-m { translate: -50% -50%; }
+.hx-end__lbl.is-on { color: var(--accent-ink); font-weight: 600; }
+
+/* Inside the ring: where the dot is, and what that part is for */
+.hx-end__mid { position: absolute; left: 50%; top: 47%; translate: -50% -50%; width: 56%; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+.hx-end__mid b { font-size: 15px; font-weight: 600; }
+.hx-end__mid span { font-size: 12.5px; color: var(--soft); line-height: 1.4; }
+.hx-end__ret { position: absolute; left: 50%; top: 92%; translate: -50% 0; font-size: 11px; color: var(--soft); opacity: 0.8; white-space: nowrap; pointer-events: none; }
+
+/* The red dot: the one thing to grab. A bigger target than it looks, with a slow pulse while it waits. */
+.hx-end__dot { position: absolute; width: 40px; height: 40px; translate: -50% -50%; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; display: grid; place-items: center; }
+.hx-end__dot i { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); transition: scale 0.2s; }
+.hx-end__dot::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 1.5px solid var(--accent); opacity: 0; animation: hx-end-pulse 2.2s ease-out infinite; pointer-events: none; }
+.hx-end__dot:hover i { scale: 1.15; }
+.hx-end.is-drag .hx-end__dot { cursor: grabbing; }
+.hx-end.is-drag .hx-end__dot i { scale: 1.25; }
+.hx-end:is(.is-drag, .is-done) .hx-end__dot::after { animation: none; }
+@keyframes hx-end-pulse { 0% { opacity: 0.7; scale: 0.6; } 100% { opacity: 0; scale: 1.6; } }
+
+@media (max-width: 460px) {
+  .hx-end__lbl { font-size: 11px; }
+  .hx-end__mid b { font-size: 14px; }
+  .hx-end__mid span { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .hx-end__dot::after { animation: none; } }

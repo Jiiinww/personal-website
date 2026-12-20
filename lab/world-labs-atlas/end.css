@@ -1,0 +1,28 @@
+/* The foot of the Atlas piece: the hero's room, small, with a lit door that leads to the top (end.js draws it). */
+.wl-end { width: min(100%, 500px); margin: 0 auto; font-family: var(--sans); }
+.wl-end__room { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--ink) 3%, var(--bg)); color: var(--ink); font: inherit; cursor: pointer; }
+.wl-end__cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Small print over the room */
+.wl-end__door { position: absolute; translate: -50% -100%; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: #ffd18a; color: #2a2015; font-size: 11px; font-weight: 600; white-space: nowrap; pointer-events: none; transition: opacity 0.3s, scale 0.25s; }
+.wl-end__door i { font-style: normal; animation: wl-end-up 1.6s ease-in-out infinite; }
+@keyframes wl-end-up { 50% { translate: 0 -2px; } }
+.wl-end__room:hover .wl-end__door { scale: 1.08; }
+.wl-end__made { position: absolute; translate: -50% -100%; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 7px; border-radius: 5px; background: var(--bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); font-size: 10.5px; line-height: 1.3; white-space: nowrap; pointer-events: none; transition: opacity 0.3s; }
+.wl-end__made.is-low { translate: -50% 0; }
+.wl-end__made b { font-weight: 600; }
+.wl-end__made span { color: var(--accent-ink); }
+.wl-end__made.is-off { opacity: 0; }
+.wl-end__side { position: absolute; bottom: 9px; padding: 2px 7px; border-radius: 4px; background: color-mix(in srgb, var(--bg) 80%, transparent); font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); pointer-events: none; }
+.wl-end__side.is-l { left: 10px; }
+.wl-end__side.is-r { right: 10px; }
+.wl-end.is-walk :is(.wl-end__door, .wl-end__made, .wl-end__side) { opacity: 0; transition: opacity 0.25s; }
+.wl-end.is-walk .wl-end__room { cursor: default; }
+
+/* Through the door: the light grows from the room to the whole screen, then lifts off the top of the page */
+.wl-through { position: fixed; inset: 0; z-index: 80; pointer-events: none; visibility: hidden; background: #ffecd0;
+  transition: clip-path 0.46s cubic-bezier(0.6, 0, 0.3, 1), opacity 0.85s ease; }
+.wl-through.is-on { visibility: visible; }
+.wl-through:not(.is-full) { transition: none; }
+.wl-through.is-out { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .wl-end__door i { animation: none; } }

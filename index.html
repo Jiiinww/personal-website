@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Name</title>
+    <meta name="description" content="Personal website">
+    <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
+
+    <!-- Fonts: self-hosted (scripts/fetch-fonts.py); the browser loads only the parts it needs -->
+    <link rel="stylesheet" href="/fonts/home.css">
+
+    <!-- Paint the right theme and background before anything else loads, so arriving here never flashes -->
+    <script>
+      (function () {
+        // An address that doesn't exist gets this page too (vite.config.ts, wrongAddress): it is the homepage, so say so
+        if (!/^\/(index\.html)?$/.test(location.pathname)) history.replaceState(null, '', '/');
+        var t; try { t = localStorage.theme; } catch (e) {}
+        if (t !== 'light') document.documentElement.classList.add('dark');
+        // A cross-fade the browser decides to skip (hidden tab, reduced motion) is not an error
+        ['pageswap', 'pagereveal'].forEach(function (type) {
+          window.addEventListener(type, function (e) {
+            if (e.viewTransition) ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { if (e.viewTransition[k]) e.viewTransition[k].catch(function () {}); });
+          });
+        });
+        // Safety net: never leave the page hidden if the app is slow or fails to start
+        setTimeout(function () { document.documentElement.classList.add('is-ready'); }, 2500);
+      })();
+    </script>
+    <style>
+      html { background: #F9F7F2; }
+      html.dark { background: #121212; }
+      /* The page fades in as soon as it is drawn, and cross-fades to and from the Lab pages. The built page comes
+         already drawn (vite.config.ts, prerender); in development it waits for React. */
+      #root { opacity: 0; transition: opacity 0.5s ease; }
+      html.is-ready #root { opacity: 1; }
+      #root[data-drawn] { opacity: 1; transition: none; animation: drawn 0.5s ease; }
+      @keyframes drawn { from { opacity: 0; } }
+      @view-transition { navigation: auto; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
+      @media (prefers-reduced-motion: reduce) {
+        #root { transition: none; animation: none !important; }
+        @view-transition { navigation: none; }
+      }
+    </style>
+    <style>
+        /* No scrollbar at the page's edge: Safari otherwise keeps a gutter down the right side, whatever the theme.
+           The page still scrolls (wheel, trackpad, keys). Bars inside the page keep the thin style below. */
+        html { scrollbar-width: none; color-scheme: light; }
+        html.dark { color-scheme: dark; }
+        html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+        /* Custom scrollbar to match the aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background-color: rgba(255,255,255,0.2);
+        }
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Custom Font Class for Honk */
+        .font-honk {
+          font-family: "Honk", system-ui;
+          font-optical-sizing: auto;
+          font-weight: 400;
+          font-style: normal;
+          font-variation-settings: "MORF" 15, "SHLN" 50;
+        }
+
+        /* Scoop Corners - Scaled to 0.7x (approx 28px) */
+        .scoop-odd {
+          /* Cuts top-left and bottom-right */
+          -webkit-mask-image: 
+              radial-gradient(circle 28px at 0 0, transparent 98%, black 100%),
+              radial-gradient(circle 28px at 100% 100%, transparent 98%, black 100%);
+          mask-image: 
+              radial-gradient(circle 28px at 0 0, transparent 98%, black 100%),
+              radial-gradient(circle 28px at 100% 100%, transparent 98%, black 100%);
+          -webkit-mask-composite: source-in;
+          mask-composite: intersect;
+        }
+
+        .scoop-even {
+          /* Cuts top-right and bottom-left */
+          -webkit-mask-image: 
+              radial-gradient(circle 28px at 100% 0, transparent 98%, black 100%),
+              radial-gradient(circle 28px at 0 100%, transparent 98%, black 100%);
+          mask-image: 
+              radial-gradient(circle 28px at 100% 0, transparent 98%, black 100%),
+              radial-gradient(circle 28px at 0 100%, transparent 98%, black 100%);
+          -webkit-mask-composite: source-in;
+          mask-composite: intersect;
+        }
+
+        /* Lenis CSS - Recommended Setup */
+        html.lenis, html.lenis body {
+            height: auto;
+        }
+        .lenis.lenis-smooth {
+            scroll-behavior: auto !important;
+        }
+        .lenis.lenis-smooth [data-lenis-prevent] {
+            overscroll-behavior: contain;
+        }
+        .lenis.lenis-stopped {
+            overflow: hidden;
+        }
+        .lenis.lenis-scrolling iframe {
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-display antialiased">
+    <div id="root"></div>
+    <script type="module" src="./index.tsx"></script>
+</body>
+</html>

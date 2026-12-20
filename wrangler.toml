@@ -1,0 +1,14 @@
+name = "contact-proxy"
+main = "worker/contact.ts"
+compatibility_date = "2024-01-01"
+
+# Secrets are NOT stored here — set them via CLI:
+#   wrangler secret put RESEND_KEY
+#
+routes = [{ pattern = "example.com/api/contact", zone_name = "example.com" }]
+
+# At most 5 messages a minute from one address (worker/contact.ts)
+[[ratelimits]]
+name = "RATE"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }

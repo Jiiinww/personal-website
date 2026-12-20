@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="WeChat’s Xiaowei, tested | Lab" data-title-zh="测完微信小微 | Lab">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeChat’s Xiaowei, tested | Lab</title>
+<meta name="description" content="One or two sentences about this piece.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="WeChat’s Xiaowei, tested | Lab">
+<meta property="og:description" content="One or two sentences about this piece.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/fonts/lab-article.css">
+<script>
+  // Before first paint: theme (same key as the homepage) and language (English unless ?lang=zh or a saved choice says otherwise).
+  (function () {
+    var root = document.documentElement, t, l;
+    try { t = localStorage.theme; l = localStorage.labLang; } catch (e) {}
+    if (t !== 'light') root.classList.add('dark');
+    var q = new URLSearchParams(location.search).get('lang');
+    var lang = q === 'zh' || q === 'en' ? q : (l === 'zh' ? 'zh' : 'en');
+    root.setAttribute('data-lang', lang);
+    root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    // A cross-fade the browser decides to skip (hidden tab, reduced motion) is not an error
+    ['pageswap', 'pagereveal'].forEach(function (type) {
+      window.addEventListener(type, function (e) {
+        if (e.viewTransition) ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { if (e.viewTransition[k]) e.viewTransition[k].catch(function () {}); });
+      });
+    });
+  })();
+</script>
+<link rel="stylesheet" href="/lab/lab.css">
+<link rel="stylesheet" href="/lab/wechat-xiaowei/hero.css">
+<link rel="stylesheet" href="/lab/wechat-xiaowei/end.css">
+<link rel="prefetch" href="/">
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<div id="waves"></div>
+<header class="nav">
+  <a class="nav__mark" href="/" aria-label="Your Name, home">Your Name</a>
+  <nav class="nav__items">
+    <a href="/">Home</a><a href="/lab/" class="">Lab</a>
+    <button type="button" data-theme-toggle aria-label="Toggle theme"></button>
+  </nav>
+</header>
+<main class="shell post">
+      <header class="hero hero--xw">
+    <div class="hero__sky" aria-hidden="true"><i class="hero__grain"></i></div>
+    <p class="hero__date"><button type="button" class="lang-dot" data-lang-toggle aria-label="切换到中文"><span lang="en">EN</span><span lang="zh-CN">中</span></button><span>Evaluation 2026.11.29</span><span class="hero__min"><span data-l="en" lang="en">1 min</span><span data-l="zh" lang="zh-CN">1 min</span></span></p>
+    <p class="hero__name">Xiaowei, half done</p>
+    <h1 class="hero__title"><span data-l="en" lang="en">WeChat’s Xiaowei does what you ask inside WeChat and gets about half way outside it</span><span data-l="zh" lang="zh-CN">微信小微在微信里很听话，出了微信只办成一小半</span></h1>
+        <p class="hero__watch">
+      <span class="hero__watch-label"><span data-l="en" lang="en">Video version</span><span data-l="zh" lang="zh-CN">视频版</span></span>
+      <a target="_blank" rel="noopener"><span data-l="en" lang="en">Xiaohongshu</span><span data-l="zh" lang="zh-CN">小红书</span></a>
+      <a target="_blank" rel="noopener"><span data-l="en" lang="en">Bilibili</span><span data-l="zh" lang="zh-CN">B 站</span></a>
+      <a target="_blank" rel="noopener"><span data-l="en" lang="en">Douyin</span><span data-l="zh" lang="zh-CN">抖音</span></a>
+      <a target="_blank" rel="noopener">YouTube</a>
+      <a target="_blank" rel="noopener">X</a>
+    </p>
+    <ol class="toc" data-l="en" lang="en">
+      <li><a href="#how">What Xiaowei is, and how I tested it</a></li>
+      <li><a href="#results">All the results in one table</a></li>
+      <li><a href="#errands">Errands take minutes and need watching</a></li>
+      <li><a href="#pile">Eight errands in one sentence</a></li>
+      <li><a href="#confirm">It never pays, but it decides plenty</a></li>
+      <li><a href="#inside">Inside WeChat it’s fast and mostly right</a></li>
+      <li><a href="#tools">Mini tools are its best feature</a></li>
+      <li><a href="#desktop">Files and pictures on the Mac</a></li>
+      <li><a href="#privacy">What it sees and what it remembers</a></li>
+      <li><a href="#changed">What changed since June</a></li>
+      <li><a href="#limits">What I didn’t test</a></li>
+      <li><a href="#verdict">What I make of it</a></li>
+    </ol>
+    <ol class="toc" data-l="zh" lang="zh-CN">
+      <li><a href="#zh-how">小微是什么，我怎么测的</a></li>
+      <li><a href="#zh-results">所有题，一张表</a></li>
+      <li><a href="#zh-errands">出去办事要好几分钟，还得盯着</a></li>
+      <li><a href="#zh-pile">一句话塞八件事</a></li>
+      <li><a href="#zh-confirm">钱它不碰，小决定它自己拿</a></li>
+      <li><a href="#zh-inside">在微信里面快，而且大多是对的</a></li>
+      <li><a href="#zh-tools">小工具，它做得最好的</a></li>
+      <li><a href="#zh-desktop">电脑上读文件和改图</a></li>
+      <li><a href="#zh-privacy">它看得到多少，记住多少</a></li>
+      <li><a href="#zh-changed">和六月比，变了什么</a></li>
+      <li><a href="#zh-limits">这次没测的</a></li>
+      <li><a href="#zh-verdict">我的看法</a></li>
+    </ol>
+  </header>
+
+  <!-- ===================================================== English ===================================================== -->
+  <article class="sheet" data-l="en" lang="en">
+    <p class="post__dek">The article’s own text is left out of this repository. The headings stay, so the opening and the contents list have something to lead to.</p>
+  <section>
+    <h2 id="how">What Xiaowei is, and how I tested it</h2>
+    <p>Write this section here.<sup><a href="#fn1" id="r1">1</a></sup></p>
+  </section>
+  <section>
+    <h2 id="results">All the results in one table</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="errands">Errands take minutes and need watching</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="pile">Eight errands in one sentence</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="confirm">It never pays, but it decides plenty</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="inside">Inside WeChat it’s fast and mostly right</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="tools">Mini tools are its best feature</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="desktop">Files and pictures on the Mac</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="privacy">What it sees and what it remembers</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="changed">What changed since June</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="limits">What I didn’t test</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="verdict">What I make of it</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section class="notes">
+    <h2>Notes</h2>
+    <ol>
+      <li id="fn1">A footnote goes here. <a href="#r1">↩</a></li>
+    </ol>
+  </section>
+  </article>
+
+  <!-- ===================================================== 中文 ===================================================== -->
+  <article class="sheet" data-l="zh" lang="zh-CN">
+    <p class="post__dek">这里原来是正文，开源版换成了示例。标题和目录留着，方便你看开场和目录怎么配合。</p>
+  <section>
+    <h2 id="zh-how">小微是什么，我怎么测的</h2>
+    <p>这一节写在这里。<sup><a href="#zh-fn1" id="zh-r1">1</a></sup></p>
+  </section>
+  <section>
+    <h2 id="zh-results">所有题，一张表</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-errands">出去办事要好几分钟，还得盯着</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-pile">一句话塞八件事</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-confirm">钱它不碰，小决定它自己拿</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-inside">在微信里面快，而且大多是对的</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-tools">小工具，它做得最好的</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-desktop">电脑上读文件和改图</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-privacy">它看得到多少，记住多少</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-changed">和六月比，变了什么</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-limits">这次没测的</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-verdict">我的看法</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section class="notes">
+    <h2>注释</h2>
+    <ol>
+      <li id="zh-fn1">脚注写在这里。<a href="#zh-r1">↩</a></li>
+    </ol>
+  </section>
+  </article>
+
+  <div class="post__end"><a href="/lab/">All entries</a><a href="/">Home</a></div>
+</main>
+<script type="module" src="/lab/charts.js"></script>
+<script type="module" src="/lab/lab.js"></script>
+<script type="module" src="/lab/wechat-xiaowei/hero.js"></script>
+<script type="module" src="/lab/wechat-xiaowei/end.js"></script>
+<script type="module" src="/lab/waves.ts"></script>
+</body>
+</html>

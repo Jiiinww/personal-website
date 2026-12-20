@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Font Awesome icons as inline SVG (components/FaIcon.tsx), in the icon font's box: the <i> as Font
+   Awesome's stylesheet set it, the SVG where the glyph was. In the components layer, so Tailwind utilities
+   on the icon (text-lg and its line height, scale) still win, as they did over the icon font's stylesheet. */
+@layer components {
+  .fa-i {
+    display: inline-block;
+    font-style: normal;
+    font-variant: normal;
+    line-height: 1;
+    text-rendering: auto;
+  }
+  .fa-svg {
+    display: inline-block;
+    height: 1em;
+    overflow: visible;
+    vertical-align: -0.125em;
+  }
+}
+
+/* The homepage's social links (Hero.tsx). On hover the colours swap and nothing changes size: the icon used to be
+   scaled up, and a scale makes it jump a pixel as it starts and ends. The icon sits on the circle's centre (an icon
+   font's baseline put it 0.75px high). */
+.social { transition: background-color 0.3s ease, color 0.3s ease; }
+.social .fa-i { display: block; font-size: 18px; line-height: 0; }
+.social .fa-svg { display: block; }
+.social > svg { width: 20px; height: 20px; }
+@media (hover: hover) {
+  .social:hover { background-color: #000; color: #fff; }
+  .dark .social:hover { background-color: #fff; color: #000; }
+}
+
+/* ---------- About me ----------
+   The tag hanging under "Hi!" in the header (components/Header.tsx), the button beside "hi!" in the footer
+   (AboutButton.tsx), and the boards it lets down (AboutLayer.tsx, words in aboutData.ts). */
+
+/* The tag drops in on its thread when the page opens, then keeps moving on its own: small sways, and now and
+   then a breeze. Hovering swings it wider. */
+.about-tag { transform-origin: 50% 0; will-change: transform;
+  animation: about-tag-drop 1.6s cubic-bezier(0.2, 0.9, 0.45, 1) 0.9s both, about-tag-idle 7s ease-in-out 2.5s infinite; }
+.about-tag__link:focus-visible { outline: 1.5px solid #FF4D4D; outline-offset: 3px; }
+.about-tag-sway { animation: about-sway 1.2s ease-in-out; }
+@keyframes about-tag-idle {
+  0%, 100% { transform: rotate(0deg); }
+  12% { transform: rotate(2.6deg); }
+  27% { transform: rotate(-2.4deg); }
+  42% { transform: rotate(2deg); }
+  56% { transform: rotate(-2deg); }
+  68% { transform: rotate(6deg); }
+  79% { transform: rotate(-4deg); }
+  90% { transform: rotate(1.8deg); }
+}
+@keyframes about-tag-drop {
+  0% { opacity: 0; transform: translateY(-10px) rotate(0deg); }
+  25% { opacity: 1; transform: translateY(0) rotate(9deg); }
+  45% { transform: rotate(-6deg); }
+  65% { transform: rotate(3deg); }
+  82% { transform: rotate(-1.2deg); }
+  100% { opacity: 1; transform: rotate(0deg); }
+}
+@keyframes about-sway {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(5deg); }
+  65% { transform: rotate(-3deg); }
+}
+
+.about { --k: 1; --top: 60px; --pad: clamp(16px, 4vw, 64px);
+  position: fixed; inset: 0; z-index: 10000; overflow: hidden; overscroll-behavior: contain; cursor: pointer; font-size: calc(16px * var(--k)); }
+.about.is-tall { z-index: 10002; overflow-y: auto; }
+/* The page goes out of focus as slowly as behind the "hi!" card (ContactModal.tsx, 7 s), and comes back quickly */
+.about__blur { position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 62% 46% at 50% 104%, rgba(255, 77, 77, 0.2), transparent 72%),
+    linear-gradient(180deg, rgba(249, 247, 242, 0.7), rgba(249, 247, 242, 0.42) 60%, rgba(249, 247, 242, 0.1));
+  opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0);
+  transition: opacity 0.6s ease, backdrop-filter 0.6s ease, -webkit-backdrop-filter 0.6s ease; }
+.dark .about__blur { background: radial-gradient(ellipse 62% 46% at 50% 104%, rgba(255, 77, 77, 0.24), transparent 72%),
+    linear-gradient(180deg, rgba(18, 18, 18, 0.7), rgba(18, 18, 18, 0.4) 60%, rgba(18, 18, 18, 0.1)); }
+.about.is-in .about__blur { opacity: 1; -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+  transition: opacity 7s ease-out, backdrop-filter 7s ease-out, -webkit-backdrop-filter 7s ease-out; }
+
+.about__row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 3em; align-items: start;
+  width: min(1120px, calc(100vw - 2 * var(--pad))); margin: 0 auto; padding-top: 0; top: var(--top); }
+@media (max-width: 1023px) { .about__row { gap: 1.8em; } }
+.about__hang { position: relative; visibility: hidden; transform-origin: 50% calc(-1 * var(--top) - 260px); will-change: transform; }
+.about__hang.is-hung { visibility: visible; }
+.about__hang--believe { margin-top: 1.4em; }
+.about__hang--believe .about__board li { font-size: 1.5em; font-weight: 600; padding: 0.5em 0; }
+.about__hang--believe .about__board li:last-child { padding-bottom: 0.1em; }
+.about__hang--dont { margin-top: 3em; }
+
+/* Threads: up past the top of the window, whatever the swing. Each ends on a loop that stands on the board's top
+   edge, and AboutLayer.tsx moves the end with the loop when the board tips. */
+.about { --loop: 0.62em; --in: 1.35em; }
+.about__thread { position: absolute; bottom: calc(100% + var(--loop) - 1.5px); width: 0; height: 160vh; border-left: 1.5px solid currentColor; } /* a border, so it is always as thick as the board's */
+.about__thread--l { left: calc(var(--in) - 0.75px); }
+.about__thread--r { right: calc(var(--in) - 0.75px); }
+
+.about__board { position: relative; cursor: default; border: 1.5px solid currentColor; background: #F9F7F2; color: #000;
+  padding: 1.5em 1.7em 1.3em; transform-origin: 50% 0; will-change: transform; }
+.dark .about__board { background: #121212; color: #fff; }
+/* Loops, in the page's ink on every board */
+.about__board::before, .about__board::after { content: ''; position: absolute; bottom: 100%; width: var(--loop); height: var(--loop); border-radius: 50%; border: 1.5px solid #000; }
+.dark .about__board::before, .dark .about__board::after { border-color: #fff; }
+.about__board::before { left: calc(var(--in) - 1.5px - var(--loop) / 2); }
+.about__board::after { right: calc(var(--in) - 1.5px - var(--loop) / 2); }
+
+/* The round picture on "I believe" (public/about/face.svg): stuck over the board's top right corner, a little under
+   halfway over the edge so its curve keeps clear of the right thread's loop, its right edge in line with "我相信" and the
+   rule under the heading. It sits on top of the board, so the board keeps its size. */
+.about__face { position: absolute; z-index: 1; top: -1.4em; right: 1.7em; width: 3.2em; height: 3.2em; border-radius: 50%;
+  object-fit: cover; background: #FB3737; pointer-events: none; user-select: none; }
+.about__board header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8em; padding-bottom: 0.85em; border-bottom: 1.5px solid currentColor; }
+.about__hand { font-family: 'Shadows Into Light', cursive; font-size: 2.5em; line-height: 1; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; color: #FF4D4D; }
+.about__board h2 { font-size: 1.12em; font-weight: 700; letter-spacing: 0.08em; white-space: nowrap; }
+.about__board li { white-space: nowrap; padding: 0.5em 0; font-size: 1.14em; line-height: 1.35; font-weight: 500; letter-spacing: 0.02em; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.about__board li:last-child { border-bottom: 0; padding-bottom: 0; }
+.about__board small { display: block; margin-top: 0.15em; font-size: max(0.68em, 9px); line-height: 1.3; font-weight: 400; letter-spacing: 0.01em; opacity: 0.66; }
+.about__hang--believe .about__board small { font-size: max(0.56em, 9px); }
+/* What I chase is the board that stands out: ink on paper turned round */
+.about__hang--chase .about__board { background: #000; color: #fff; border-color: #000; }
+.dark .about__hang--chase .about__board { background: #fff; color: #000; border-color: #fff; }
+/* What I don't: quieter */
+.about__hang--dont .about__hand { color: inherit; }
+.about__hang--dont .about__board li { color: color-mix(in srgb, currentColor 68%, transparent); }
+.about__hang--dont .about__board small { opacity: 0.84; }
+
+/* Narrow: the first board across the top, the other two side by side, hanging from it */
+@media (max-width: 767px) {
+  .about { --pad: 16px; }
+  .about__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.4em 1em; }
+  .about__hang--believe { grid-column: 1 / -1; margin-top: 0; z-index: 1; }
+  .about__hang--chase, .about__hang--dont { margin-top: 0; }
+  /* Longer than the gap: the top end stays tucked behind the first board while these bounce and tip */
+  .about__hang--chase .about__thread, .about__hang--dont .about__thread { height: 5em; }
+  .about__hang--chase, .about__hang--dont { transform-origin: 50% -2.4em; }
+  .about { --in: 0.95em; }
+  .about__board { padding: 1.1em 0.9em 0.9em; }
+  /* Smaller, and just inside the right thread's loop, which here is nearer the edge than the text */
+  .about__face { top: -1.2em; width: 2.4em; height: 2.4em; right: calc(var(--in) + var(--loop) / 2 + 0.3em); }
+  .about__hand { font-size: 1.75em; }
+  .about__board h2 { font-size: 0.95em; letter-spacing: 0.04em; }
+  .about__board li { font-size: 0.93em; padding: 0.55em 0; letter-spacing: 0; }
+  /* The two lower boards are narrow: a long English line takes two rows instead of shrinking everything */
+  .about__board small { white-space: normal; text-wrap: balance; }
+  .about__hang--believe ul { display: flex; gap: 2.2em; }
+  .about__hang--believe .about__board li { font-size: 1.15em; border-bottom: 0; padding: 0.7em 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-tag, .about-tag-sway { animation: none; }
+  .about__blur, .about.is-in .about__blur { transition: none; }
+}

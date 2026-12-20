@@ -1,0 +1,460 @@
+/* Lab pages. Same wave field, palette and typefaces as the homepage; long text sits on a sheet laid over the waves. */
+@import './dish.css';
+
+:root {
+  --bg: #F9F7F2;
+  --fg: #000000;
+  --ink: #141413; /* reading text: a warm near-black, softer on paper than pure black */
+  --muted: #6b7280;
+  --soft: #5e5d59; /* captions, ticks, small print: a warm grey that belongs on the cream paper */
+  --series: #3d3b36; /* the neutral series in charts; the accent marks what the chart is about */
+  --frame: rgba(20, 20, 19, 0.7); /* figure and quote frames */
+  --grid: rgba(20, 20, 19, 0.3); /* table cell lines */
+  --best: #eceae2; /* neutral cell fill: a row's best when it isn't ours, base columns */
+  --heat-0: #f1efe8; /* the empty end of the heat scale */
+  --heat-ink: #141413;
+  --muted-series: #8f8b80;
+  --soft-series: #c9c5ba;
+  --line: rgba(0, 0, 0, 0.16);
+  --line-strong: rgba(0, 0, 0, 0.85);
+  --tint: rgba(255, 77, 77, 0.12);
+  --accent: #FF4D4D;
+  --accent-ink: #e03636;
+  --bar: #111111;
+  --sans: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  /* Long reading text and headings are set in a serif; labels, figures and tables stay in the sans. */
+  --serif: 'Source Serif 4', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --mono: 'Space Mono', 'SF Mono', Menlo, monospace;
+  --label: 'Orbitron', sans-serif;
+  --hand: 'Shadows Into Light', cursive;
+}
+html.dark {
+  --bg: #121212;
+  --fg: #ffffff;
+  --ink: #ecebe6;
+  --muted: #9ca3af;
+  --soft: #a3a29b;
+  --series: #d6d3c9;
+  --frame: rgba(236, 235, 230, 0.55);
+  --grid: rgba(236, 235, 230, 0.26);
+  --best: #26251f;
+  --heat-0: #1d1c19;
+  --heat-ink: #141413;
+  --muted-series: #8d8a81;
+  --soft-series: #55534c;
+  --line: rgba(255, 255, 255, 0.18);
+  --line-strong: rgba(255, 255, 255, 0.8);
+  --tint: rgba(255, 77, 77, 0.2);
+  --accent-ink: #ff6b6b;
+  --bar: #f1f0ec;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+a { color: inherit; text-decoration: none; }
+/* No scrollbar at the page's edge: Safari otherwise keeps a light bar down the right side, whatever the theme.
+   The page still scrolls (wheel, trackpad, keys). Any bar left inside the page (a wide table) follows the theme. */
+html { scrollbar-width: none; color-scheme: light; }
+html.dark { color-scheme: dark; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.shell { position: relative; z-index: 10; }
+/* The wave canvas component positions itself with the homepage's utility classes, which these pages don't load. */
+#waves > div { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+#waves canvas { display: block; width: 100%; height: 100%; }
+
+/* Navigation, same as the homepage: handwritten mark left, tiny boxed labels right */
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 32px 16px; pointer-events: none; color: #fff; mix-blend-mode: difference; }
+.nav > * { pointer-events: auto; }
+.nav__mark { font-family: var(--hand); font-size: 30px; line-height: 1; letter-spacing: -0.08em; text-transform: uppercase; padding: 0 16px; transition: opacity 0.3s; }
+.nav__items { display: flex; align-items: center; font-family: var(--label); font-size: 7px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.nav__items a, .nav__items button { padding: 4px 12px; transition: opacity 0.3s; }
+/* Taller to a finger than they look: the labels are 7px */
+.nav__items a, .nav__items button { position: relative; }
+.nav__items a::after, .nav__items button::after { content: ''; position: absolute; inset: -12px 0; }
+.nav__items a.is-here { background: #fff; color: #000; }
+/* Colours that answer the pointer sit in (hover: hover): on a phone they would stay on after a tap, until the next one */
+@media (hover: hover) { .nav__mark:hover, .nav__items a:not(.is-here):hover, .nav__items button:hover { opacity: 0.55; } }
+.nav__items button { background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+/* Same size and room as the homepage switch: a 7px icon (its font size) with 16px either side */
+.nav__items [data-theme-toggle] { margin-left: 8px; padding: 4px 16px; display: inline-grid; place-items: center; }
+.nav__items [data-theme-toggle] svg { width: 7px; height: 7px; display: block; overflow: visible; }
+/* Bilingual content: an element marked for one language is hidden in the other. English is the default. */
+html[data-lang='en'] [data-l='zh'],
+html[data-lang='zh'] [data-l='en'] { display: none !important; }
+
+.num { font-family: var(--mono); color: var(--muted); display: inline-flex; align-items: center; gap: 12px; }
+.num i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.name { font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1; transition: color 0.3s; }
+.meta { font-family: var(--mono); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); word-spacing: 0.6em; }
+.dish-link:hover .name { color: var(--accent); }
+
+/* ---------- Hero: one still, dark screen with the title; the wave field starts when you scroll ---------- */
+.hero { --night: #0b0b0b; position: relative; isolation: isolate; overflow: hidden; min-height: max(100vh, 740px); display: flex; flex-direction: column; align-items: center; padding: 0 24px; background: var(--night); color: #fff; text-align: center;
+  /* The bottom of the hero thins out, so the wave field underneath arrives gradually. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 9vh), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 9vh), transparent); }
+.hero__sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero__grain { position: absolute; inset: 0; opacity: 0.13; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hero > :not(.hero__sky) { animation: words 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hero > :nth-child(2) { animation-delay: 0.55s; }
+.hero > :nth-child(3) { animation-delay: 0.7s; }
+.hero > :nth-child(4) { animation-delay: 0.85s; }
+.hero > :nth-child(n + 5) { animation-delay: 1.15s; }
+@keyframes words { from { opacity: 0; translate: 0 14px; } }
+/* After a language switch, the copy that appears (the contents list above all) comes in at once instead of replaying the page-load delay */
+html.lang-swapped .hero > [data-l] { animation: words 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero > :not(.hero__sky) { animation: none !important; }
+}
+
+html:not(.dark) .hero { --night: #F9F7F2; color: #141413; }
+html:not(.dark) .hero__grain { opacity: 0.08; mix-blend-mode: multiply; filter: invert(1); }
+/* The language dot inverts by blending white text; on paper it draws ink, and paper once the dot fills */
+html:not(.dark) .hero .lang-dot span { color: #141413; mix-blend-mode: normal; transition: color 0.32s cubic-bezier(0.3, 0.7, 0.2, 1); }
+html:not(.dark) .hero .lang-dot:focus-visible span { color: #F9F7F2; }
+@media (hover: hover) { html:not(.dark) .hero .lang-dot:hover span { color: #F9F7F2; } }
+/* Switching theme fades the hero across instead of snapping */
+.hero { transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease; }
+
+.hero__date { margin: clamp(128px, 22vh, 230px) 0 0; font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; word-spacing: 0.3em; display: flex; align-items: center; gap: 14px; }
+/* Minutes to read (scripts/read-minutes.mjs): quieter than the date */
+.hero__min { opacity: 0.6; text-transform: none; letter-spacing: 0.1em; word-spacing: 0; white-space: nowrap; }
+.hero__date i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.hero__name { margin: 26px 0 0; font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1; font-size: clamp(1.75rem, 4.2vw, 3.3rem); max-width: 14em; text-wrap: balance; }
+.hero__title { margin: 24px 0 0; font-family: var(--serif); font-size: clamp(1.05rem, 1.55vw, 1.35rem); font-weight: 400; line-height: 1.4; letter-spacing: -0.005em; opacity: 0.92; text-wrap: balance; }
+html[data-lang='zh'] .hero__title { letter-spacing: 0.02em; }
+
+/* Where the video version of the piece lives: a quiet row of platform names under the title */
+.hero__watch { margin: 22px 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px 18px; font-family: var(--sans); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+html[data-lang='zh'] .hero__watch { letter-spacing: 0.06em; }
+.hero__watch-label { opacity: 0.55; display: inline-flex; align-items: center; gap: 10px; }
+.hero__watch-label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.hero__watch a { position: relative; padding-bottom: 3px; transition: color 0.3s; }
+.hero__watch a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+/* [data-quiet-href]: a link whose href is lent out while the mouse is on it (shared/quiet-links.js) */
+@media (hover: hover) { .hero__watch a:is([href], [data-quiet-href]):hover { color: var(--accent); } }
+@media (hover: hover) { .hero__watch a:is([href], [data-quiet-href]):hover::after { transform: scaleX(1); } }
+.hero__watch a:not([href], [data-quiet-href]) { opacity: 0.32; cursor: default; }
+.hero > .hero__watch { animation-delay: 1s; }
+
+/* Shortcuts into the piece: [n] ........ section */
+.toc { list-style: none; counter-reset: toc; width: min(100%, 27rem); margin: auto 0 clamp(80px, 12vh, 130px); padding: 0; text-align: left; }
+.toc li { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; }
+.toc li { transition: opacity 0.3s; }
+.toc li::before { content: '[' counter(toc) ']'; counter-increment: toc; font-family: var(--mono); font-size: 11px; }
+.toc a { display: flex; flex: 1; align-items: baseline; gap: 10px; font-size: 13px; }
+.toc a::before { content: ''; flex: 1; border-bottom: 1px dotted currentColor; opacity: 0.75; transform: translateY(-4px); }
+/* The row lights up as one: its [n] dims, brightens and turns bold together with its title */
+.toc:focus-within li { opacity: 0.5; }
+@media (hover: hover) { .toc:hover li { opacity: 0.5; } }
+.toc li:focus-within { opacity: 1; }
+@media (hover: hover) { .toc li:hover { opacity: 1; } }
+.toc li:focus-within::before { font-weight: 700; }
+@media (hover: hover) { .toc li:hover::before { font-weight: 700; } }
+.toc li:focus-within a { font-weight: 600; }
+@media (hover: hover) { .toc li:hover a { font-weight: 600; } }
+
+/* ---------- Article ---------- */
+.post { padding-top: 0; }
+/* The sheet has two corners bitten out. They are drawn into its background (two corner tiles, three solid strips that
+   overlap them by half a pixel); as a mask over the whole thing, tens of thousands of pixels tall, the corners cost the
+   graphics card a second copy of the page at every scroll. */
+@property --sheet { syntax: '<color>'; inherits: false; initial-value: #F9F7F2; }
+.sheet { position: relative; isolation: isolate; max-width: 900px; margin: 96px auto 120px; padding: 84px 88px 72px; --sheet: var(--bg); transition: --sheet 0.3s ease;
+  background: radial-gradient(circle 40px at 0 0, transparent 98%, var(--sheet) 100%) 0 0 / 40px 40px no-repeat,
+    radial-gradient(circle 40px at 100% 100%, transparent 98%, var(--sheet) 100%) 100% 100% / 40px 40px no-repeat,
+    linear-gradient(var(--sheet) 0 0) 39.5px 0 / calc(100% - 39.5px) 40px no-repeat,
+    linear-gradient(var(--sheet) 0 0) 0 39.5px / 100% calc(100% - 79px) no-repeat,
+    linear-gradient(var(--sheet) 0 0) 0 100% / calc(100% - 39.5px) 40px no-repeat; }
+.sheet > * { max-width: 640px; margin-left: auto; margin-right: auto; }
+
+/* Reading text: a serif, like a printed report. Latin wants tighter leading than Chinese.
+   Sizes scale between phone and desktop; body text stays at 15–15.5px everywhere. */
+.sheet { overflow-wrap: break-word; color: var(--ink); font-family: var(--serif); font-optical-sizing: auto; font-kerning: normal; }
+.sheet p, .sheet li { font-size: 15.5px; line-height: 1.65; }
+.sheet[data-l='zh'] p, .sheet[data-l='zh'] li { font-size: 15px; line-height: 1.95; letter-spacing: 0.01em; }
+.sheet p { margin-top: 0; margin-bottom: 1.15em; }
+.sheet .post__dek { font-size: clamp(19px, 1vw + 12px, 23px); line-height: 1.42; margin-top: 0; margin-bottom: 44px; }
+.sheet[data-l='zh'] .post__dek { font-size: clamp(18px, 0.8vw + 12px, 21px); line-height: 1.7; }
+.sheet h2 { font-size: clamp(23px, 1.4vw + 14px, 29px); font-weight: 400; line-height: 1.22; letter-spacing: -0.005em; margin-top: 2.4em; margin-bottom: 0.75em; scroll-margin-top: 90px; }
+.sheet[data-l='zh'] h2 { font-size: clamp(21px, 1.1vw + 13px, 25px); font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.sheet strong.run { font-weight: 600; }
+.sheet :is(p, li, td, th, figcaption, .fig__sub) a:not(sup a) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.2s; }
+@media (hover: hover) { .sheet :is(p, li, td, th, figcaption, .fig__sub) a:not(sup a):hover { color: var(--accent-ink); } }
+.sheet mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; padding: 0.04em 0.18em; margin: 0 -0.06em; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.sheet sup { line-height: 0; }
+.sheet sup a { font-family: var(--sans); font-size: 10px; font-weight: 600; color: var(--accent-ink); padding: 0 2px; border-radius: 99px; transition: background-color 0.3s ease, color 0.3s ease; }
+@media (hover: hover) { .sheet sup a:hover { background-color: var(--tint); } }
+/* A footnote or its number lands in the middle of the screen, not under the bar at the top */
+.sheet .notes li, .sheet sup a { scroll-margin: 38vh 0; }
+/* What a jump led to (lab/spot.js): red, swept in like a highlighter, then gone again */
+.spot { background: linear-gradient(color-mix(in srgb, var(--accent) 17%, transparent) 0 0) no-repeat 0 0 / 0% 100%; border-radius: 2px; -webkit-box-decoration-break: slice; box-decoration-break: slice; transition: color 0.4s ease; }
+.spot.is-on { color: color-mix(in srgb, var(--accent-ink) 84%, var(--fg)); background-size: 100% 100%; transition: color 0.25s ease var(--at), background-size var(--for) linear var(--at); }
+.spot.is-on.is-out { color: inherit; background-color: transparent; background-image: linear-gradient(transparent 0 0); transition: color 1.4s ease; }
+.spot-ref { /* stays inline: in a sup, line-height is 0 and an inline-block would be 0 high */ border-radius: 99px; transition: background-color 0.3s ease, color 0.3s ease; }
+.sheet sup .spot-ref.is-on { background: #d92f2f; color: #fff; transition-delay: 0.7s; }
+.sheet sup .spot-ref.is-on.is-out { background: transparent; color: var(--accent-ink); transition: background-color 1.4s ease, color 1.4s ease; }
+.spot-row > * { transition: background-color 1.4s ease, color 1.4s ease; }
+.tbl .spot-row.is-on:not(.is-out) > * { background: color-mix(in srgb, var(--accent) 17%, var(--bg)); color: color-mix(in srgb, var(--accent-ink) 84%, var(--fg)); transition: background-color 0.5s ease, color 0.5s ease; }
+/* The row the article reports on is tinted for good; it steps back while another one is pointed at */
+.tbl tr.me, .tbl tr.me > * { transition: background-color 0.6s ease, box-shadow 0.6s ease, color 1.4s ease; }
+.tbl:has(.spot-row.is-on:not(.is-out)) tr.me:not(.spot-row), .tbl:has(.spot-row.is-on:not(.is-out)) tr.me:not(.spot-row) > * { background: var(--bg); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .spot, .spot.is-on, .spot-ref, .spot-row > * { transition: none !important; } }
+.sheet ul.check { list-style: none; padding: 0; }
+.sheet ul.check li { position: relative; padding-left: 28px; margin-bottom: 0.5em; }
+.sheet ul.check li::before { content: ''; position: absolute; left: 2px; top: 0.55em; width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 50%; }
+.sheet ul.check li.done::before { background: var(--accent); border-color: var(--accent); }
+.specimen { font-family: var(--sans); font-size: 12px !important; line-height: 1.6 !important; color: var(--soft); }
+
+/* Figures: a framed panel in the sans, a little wider than the text column, caption underneath. */
+.sheet > .fig { max-width: 780px; margin: 44px -40px; font-family: var(--sans); color: var(--ink); }
+@media (max-width: 1000px) { .sheet > .fig { margin-left: 0; margin-right: 0; } }
+.fig__card { border: 1px solid var(--frame); padding: clamp(16px, 2.4vw, 26px) clamp(16px, 2.8vw, 30px); }
+a.fig__card { display: block; transition: border-color 0.25s; }
+@media (hover: hover) { a.fig__card:hover { border-color: var(--accent); } }
+.pair a img { outline: 1px solid transparent; transition: outline-color 0.25s; }
+@media (hover: hover) { .pair a:hover img { outline-color: var(--accent); } }
+.fig__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px; }
+.fig__name { font-weight: 600; font-size: 15px; letter-spacing: -0.005em; }
+.fig__sub { font-size: 13px; color: var(--soft); }
+.fig__legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--soft); }
+.fig__legend > span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.sw--own { background: var(--series); }
+.sw--other { background: var(--accent); }
+.fig__body { margin-top: 18px; }
+.fig figcaption { margin-top: 12px; font-size: 13px; line-height: 1.55; color: var(--soft); }
+.fig figcaption b { font-weight: 600; color: var(--ink); margin-right: 0.45em; }
+
+/* Stacked bar chart in plain HTML, so its text is real-size at every width.
+   Thin bars, a 2px gap between segments, a softly rounded end, a quiet grid; hover a row to read it. */
+.bars { --lbl: 13em; --room: 5.5em; margin-top: 22px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bars__row, .bars__axis, .bars__axis-title { display: grid; grid-template-columns: var(--lbl) minmax(0, 1fr); column-gap: 14px; align-items: center; }
+.bars__row { height: 30px; outline: none; transition: opacity 0.2s; cursor: default; }
+.bars__lbl { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Gridlines every 250 words, drawn per row so they read as one continuous line down the chart */
+.bars__plot { position: relative; height: 100%; margin-right: var(--room);
+  background: linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / 20% 100% repeat-x; box-shadow: inset -1px 0 var(--line); }
+.bars__plot::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--ink); }
+.bars__bar { position: absolute; left: 0; top: 50%; height: 12px; transform: translateY(-50%); display: flex; gap: 2px; }
+.bars__bar i { display: block; height: 100%; min-width: 2px; }
+.bars__bar i:last-of-type { border-radius: 0 3px 3px 0; }
+.bars__own { background: var(--series); }
+.bars__other { background: var(--accent); }
+.bars__val { position: absolute; left: calc(100% + 5px); top: 50%; transform: translateY(-50%); padding: 0 3px; background: var(--bg); font-weight: 400; color: var(--soft); white-space: nowrap; transition: background-color 0.3s ease, color 0.2s; }
+.bars__axis { height: 26px; align-items: start; }
+.bars__axis .bars__plot { background: none; box-shadow: none; border-top: 1px solid var(--ink); }
+.bars__axis .bars__plot::before { display: none; }
+.bars__axis .bars__plot span { position: absolute; top: 7px; transform: translateX(-50%); font-size: 12px; color: var(--soft); }
+.bars__axis-title { margin-top: 2px; font-size: 12px; color: var(--soft); }
+.bars__axis-title > span:last-child { margin-right: var(--room); text-align: center; }
+.bars:has(.bars__row:is(:hover, :focus-visible)) .bars__row:not(:hover, :focus-visible) { opacity: 0.32; }
+.bars__row:is(:hover, :focus-visible) .bars__val { color: var(--ink); }
+/* Phones: the label moves above its bar, so the bars keep the full width */
+@media (max-width: 600px) {
+  .bars { --room: 5em; }
+  .bars__row, .bars__axis, .bars__axis-title { grid-template-columns: minmax(0, 1fr); }
+  .bars__row { height: auto; grid-template-rows: auto 24px; padding-top: 6px; }
+  .bars__row .bars__lbl { text-align: left; font-size: 12.5px; }
+  /* Every bar carries its number, so the grid and axis would only break up the labels here */
+  .bars__row .bars__plot { background: none; box-shadow: none; }
+  .bars__row .bars__plot::before { display: none; }
+  .bars__axis, .bars__axis-title { display: none; }
+}
+
+.chart-tip { position: fixed; z-index: 60; pointer-events: none; padding: 7px 11px; background: var(--bg); color: var(--ink); border: 1px solid var(--frame); border-radius: 4px; font: 500 12px/1.4 var(--sans); white-space: nowrap; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity 0.15s; }
+.chart-tip.is-on { opacity: 1; }
+
+/* Unit strip: one cell per item, coloured by kind, with a counted key underneath */
+.strip { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: clamp(3px, 0.6vw, 6px); margin-top: 22px; }
+.strip > .strip__cell { height: clamp(28px, 4.4vw, 44px); }
+.strip__cell { display: block; border-radius: 3px; }
+.strip__cell--cost { background: var(--accent); }
+.strip__cell--chart { background: var(--series); }
+.strip__cell--table { box-shadow: inset 0 0 0 1px var(--series); }
+.strip__cell--video { box-shadow: inset 0 0 0 1px var(--series); background: repeating-linear-gradient(135deg, var(--series) 0 1px, transparent 1px 5px); }
+.strip__key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font-size: 13px; color: var(--soft); }
+.strip__key span { display: inline-flex; align-items: center; gap: 8px; }
+.strip__key .strip__cell { width: 12px; height: 12px; border-radius: 2px; }
+
+/* ---------- Tables ----------
+   .tbl            full grid, every cell boxed (Anthropic's score table). The default.
+   .tbl--rules     horizontal rules only, generous padding (OpenAI's data tables).
+   .own on cells   the column being reported: tinted, edged in the accent.
+   .best on a cell the best value in its row, when it isn't ours.
+   .me on a cell   a highlighted row/cell. Every cell keeps padding on both sides, so a tint never runs into the text next to it. */
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; border-top: 1px solid var(--grid); border-left: 1px solid var(--grid); }
+.tbl th, .tbl td { border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); padding: 10px 12px; text-align: left; vertical-align: top; line-height: 1.5; }
+.tbl thead th { font-weight: 600; vertical-align: bottom; }
+.tbl tbody th { font-weight: 600; }
+.tbl td small, .tbl th small { display: block; color: var(--soft); font-size: 12px; font-weight: 400; margin-top: 2px; }
+.tbl .num { display: table-cell; font-family: var(--sans); font-variant-numeric: tabular-nums; color: inherit; white-space: nowrap; } /* not the homepage's .num label */
+.tbl .me { background: var(--tint); font-weight: 600; }
+.tbl .best { background: var(--best); font-weight: 600; }
+.tbl .own { background: var(--tint); box-shadow: inset 1.5px 0 var(--accent), inset -1.5px 0 var(--accent); }
+.tbl .own:is(td) { font-weight: 600; }
+.tbl thead .own { box-shadow: inset 1.5px 0 var(--accent), inset -1.5px 0 var(--accent), inset 0 1.5px var(--accent); }
+.tbl tbody tr:last-child .own { box-shadow: inset 1.5px 0 var(--accent), inset -1.5px 0 var(--accent), inset 0 -1.5px var(--accent); }
+.tbl .dash { color: var(--soft); }
+/* Short label columns stay on one line; the long columns take the wrapping */
+.tbl--nowrap2 :is(th, td):nth-child(2) { white-space: nowrap; }
+.tbl--rules { border: 0; }
+.tbl--rules :is(th, td) { border-right: 0; padding: 12px; }
+.tbl--rules thead th { border-bottom-color: var(--ink); }
+.tbl--rules tbody th, .tbl--rules tbody td:first-child { font-weight: 600; }
+/* Wide tables scroll sideways; the first column stays put and the right edge fades while there is more */
+.tbl-wrap { overflow-x: auto; margin-top: 14px; }
+.tbl-wrap.is-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+.tbl--sticky :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); }
+/* Comparison tables keep readable columns on phones and scroll instead of squeezing */
+.tbl--sticky { min-width: 600px; }
+.tbl--sticky thead th { white-space: nowrap; }
+.tbl--sticky tbody th { width: 9.5em; min-width: 8em; }
+/* Table figures: the grid is the frame, so no card around it; title above, caption below */
+.fig--table .fig__card { border: 0; padding: 0; }
+
+/* ---------- Charts drawn by charts.js ---------- */
+.chart { margin-top: 18px; font-size: 13px; }
+.chart svg { display: block; overflow: visible; }
+.chart__legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; font-size: 13px; color: var(--soft); }
+.chart__legend span { display: inline-flex; align-items: center; gap: 7px; }
+.mk { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.mk--square { border-radius: 2px; }
+.mk--diamond { border-radius: 1px; transform: rotate(45deg) scale(0.86); }
+.mk--triangle { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.mk.r-hatch { background: repeating-linear-gradient(135deg, var(--series) 0 1px, transparent 1px 4px); box-shadow: inset 0 0 0 1px var(--series); }
+.r-accent { --c: var(--accent); }
+.r-ink { --c: var(--series); }
+.r-muted { --c: var(--muted-series); }
+.r-soft { --c: var(--soft-series); }
+.r-hatch { --c: var(--series); }
+.chart text { font-family: var(--sans); fill: var(--ink); }
+.chart .c-tick { fill: var(--soft); font-size: 12px; }
+.chart .c-axis-title { fill: var(--soft); font-size: 12px; }
+.chart .c-cat { font-size: 13px; }
+.chart .c-sub { fill: var(--soft); font-size: 11px; }
+.chart .c-val { font-size: 12px; font-weight: 600; }
+.chart .c-pt-label { fill: var(--soft); font-size: 11px; }
+.chart .c-grid { stroke: var(--line); }
+.chart .c-axis { stroke: var(--ink); }
+.chart .c-line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; }
+.chart .c-line.is-dash { stroke-dasharray: 5 4; }
+.chart .c-mark { fill: var(--c); stroke: var(--bg); stroke-width: 2; }
+.chart .c-err { stroke: var(--c); stroke-width: 1; opacity: 0.55; }
+.chart .c-bar { fill: var(--c); }
+.chart .r-hatch .c-bar { fill: var(--hatch); stroke: var(--series); stroke-width: 1; }
+.chart .hatch-line { stroke: var(--series); stroke-width: 1.2; }
+.chart .c-band { fill: var(--tint); }
+.chart .c-band-edge { stroke: var(--accent); stroke-dasharray: 3 3; }
+.chart .c-hit { fill: transparent; }
+.chart :is(.c-pt, .c-col, .c-range) { outline: none; transition: opacity 0.2s; }
+.chart svg:has(:is(.c-pt, .c-col, .c-range):is(:hover, :focus-visible)) :is(.c-col, .c-range):not(:hover, :focus-visible) { opacity: 0.32; }
+.chart .c-pt:is(:hover, :focus-visible) .c-mark { stroke: var(--ink); stroke-width: 1.5; }
+
+/* Heat matrix: one tinted cell per value, gaps between cells; stronger shade = larger share of the row */
+.heat { display: grid; grid-template-columns: minmax(7.5em, auto) repeat(var(--cols), minmax(3.6em, 1fr)); gap: 3px; margin-top: 18px; font-size: 12px; overflow-x: auto; }
+.heat__col { align-self: end; text-align: center; color: var(--soft); line-height: 1.3; padding: 0 2px 6px; }
+.heat__row { display: flex; align-items: center; justify-content: flex-end; text-align: right; padding-right: 8px; line-height: 1.3; }
+.heat__row.is-total { font-weight: 600; }
+.heat__cell { font-variant-numeric: tabular-nums; display: grid; place-items: center; height: 38px; border-radius: 3px; outline: none; transition: opacity 0.2s;
+  background: color-mix(in srgb, var(--accent) calc(var(--v) * 78%), var(--heat-0)); }
+.heat__cell.is-base { background: var(--best); font-weight: 600; }
+.heat__cell.is-strong { color: var(--heat-ink); } /* dark text stays readable on the strong reds in both themes */
+.heat:has(.heat__cell:is(:hover, :focus-visible)) .heat__cell:not(:hover, :focus-visible) { opacity: 0.45; }
+
+/* Image forms: before/after pairs, frame sequences, labelled crops, layer switchers */
+.pair { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.pair figure, .pair > div { margin: 0; min-width: 0; }
+.pair__title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.pair__note { font-size: 12px; color: var(--soft); margin-top: 6px; }
+.pair .ph { display: grid; }
+.pair img { display: block; }
+.pair img, .pair .ph { width: 100%; aspect-ratio: var(--ar, 4 / 3); object-fit: cover; border-radius: 3px; }
+.ph { display: grid; place-items: center; background: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 9px), var(--best); color: var(--soft); font-size: 12px; }
+.mark-ring { position: absolute; border: 2px solid var(--accent); border-radius: 50%; pointer-events: none; }
+.mark-box { position: absolute; border: 1.5px dashed var(--accent); pointer-events: none; }
+.annot { position: relative; }
+.tabs { display: inline-flex; margin-top: 18px; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--frame); }
+.tabs button { font: 500 12px/1 var(--sans); padding: 9px 14px; border: 0; background: none; color: var(--soft); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+@media (hover: hover) { .tabs button:not([aria-selected='true']):hover { background: var(--tint); color: var(--ink); } }
+.tabs button + button { box-shadow: inset 1px 0 var(--line); }
+.tabs button[aria-selected='true'] { background: var(--ink); color: var(--bg); }
+.sheet summary { transition: color 0.2s; }
+@media (hover: hover) { .sheet summary:hover { color: var(--accent-ink); } }
+.tabs-panels { margin-top: 12px; }
+.tabs-panels > [hidden] { display: none; }
+@media (max-width: 600px) {
+  .pair { --n: 2 !important; gap: 10px; }
+  .tabs { display: flex; overflow-x: auto; }
+  .tabs button { white-space: nowrap; }
+}
+
+.quote { border: 1px solid var(--frame); margin-top: 36px; margin-bottom: 36px; font-family: var(--sans); }
+.quote__label { font-size: 12px; color: var(--soft); padding: 14px 20px 0; }
+.quote__text { margin: 0 !important; padding: 4px 20px 18px; font-family: var(--serif); font-size: clamp(18px, 0.6vw + 14px, 20px) !important; line-height: 1.45 !important; }
+.quote__meta { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--frame); }
+.quote__meta div { padding: 11px 20px 13px; font-size: 13px; line-height: 1.5; }
+.quote__meta div + div { border-left: 1px solid var(--frame); }
+.quote__meta span { display: block; font-size: 11px; color: var(--soft); margin-bottom: 2px; }
+
+.notes { border-top: 1px solid var(--frame); margin-top: 72px; padding-top: 22px; font-family: var(--sans); }
+.sheet .notes h2 { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0; line-height: 1.4; margin-top: 0; margin-bottom: 12px; }
+.notes ol { padding-left: 1.4em; margin-top: 0; margin-bottom: 0; }
+.sheet .notes li { font-size: 12.5px; line-height: 1.6; color: var(--soft); margin-bottom: 0.6em; }
+/* ---------- The foot of a piece: a toy that takes you back to the top (lab/end.js; each piece's own in lab/<slug>/end.*) ----------
+   A small sheet of the same paper, corners cut like the article's. */
+.end { position: relative; width: min(100% - 32px, 600px); margin: -56px auto 64px; padding: 30px clamp(18px, 4vw, 36px) 26px; background: var(--bg); color: var(--ink); text-align: center; font-family: var(--sans); transition: background-color 0.3s ease;
+  -webkit-mask-image: radial-gradient(circle 22px at 0 0, transparent 98%, black 100%), radial-gradient(circle 22px at 100% 100%, transparent 98%, black 100%);
+  mask-image: radial-gradient(circle 22px at 0 0, transparent 98%, black 100%), radial-gradient(circle 22px at 100% 100%, transparent 98%, black 100%);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.end__kick { margin: 0 0 20px; display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+html[data-lang='zh'] .end__kick { letter-spacing: 0.1em; }
+.end__kick::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.end__toy { position: relative; }
+.end__hint { margin: 18px auto 0; max-width: 34em; font-size: 12.5px; line-height: 1.6; color: var(--soft); text-wrap: balance; }
+.end :focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
+.hero__name:focus { outline: none; }
+@media (max-width: 720px) { .end { margin-top: -32px; } }
+
+.post__end { display: flex; justify-content: center; gap: 8px; padding-bottom: 96px; font-family: var(--label); font-size: 7px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.post__end a { padding: 4px 12px; transition: color 0.3s; }
+@media (hover: hover) { .post__end a:hover { color: #ff0000; } }
+
+@media (max-width: 720px) {
+  .sheet { margin-top: 56px; }
+  .sheet { padding: 56px 20px 48px; margin-bottom: 72px; }
+  .quote__meta { grid-template-columns: 1fr; }
+  .quote__meta div + div { border-left: 0; border-top: 1px solid var(--frame); }
+}
+
+/* Moving between the homepage and Lab pages cross-fades instead of flashing. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
+@media (prefers-reduced-motion: reduce) {
+  .hero__flare { animation: none; }
+  @view-transition { navigation: none; }
+}
+
+/*
+ * Language switch: a round button set just left of the kind + date line (on the index page, left of
+ * the one-line intro). It always shows the language you are reading. On hover a disc wipes in from
+ * the centre and the label inverts with it; the label itself never changes until you click.
+ */
+.lang-dot { position: relative; isolation: isolate; flex: none; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; overflow: hidden; font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: 0; word-spacing: 0; text-transform: uppercase; line-height: 1; }
+.lang-dot::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: currentColor; transform: scale(0); transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1); will-change: transform; }
+.lang-dot:focus-visible::before { transform: scale(1); }
+@media (hover: hover) { .lang-dot:hover::before { transform: scale(1); } }
+.lang-dot span { grid-area: 1 / 1; color: #fff; mix-blend-mode: difference; display: none; }
+.lang-dot span[lang='zh-CN'] { font-family: var(--sans); font-size: 12px; }
+html[data-lang='en'] .lang-dot span[lang='en'],
+html[data-lang='zh'] .lang-dot span[lang='zh-CN'] { display: block; }
+.lang-dot:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .lang-dot::before { transition: none; } }

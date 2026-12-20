@@ -1,0 +1,164 @@
+/*
+ * Hero for the three personal agents piece. Instead of the shared sunrise rim: the three assistants by their
+ * own logos, from cold to warm, beside the contents; on the other side, a line you say to all three and
+ * their answers; behind them, a dim wall of their lines, drifting up.
+ * hero.js places and drives everything. Follows the site theme: night in dark mode, paper in light mode.
+ */
+.hero--pa {
+  --pa-line: rgba(255, 255, 255, 0.16);
+  --pa-card: rgba(255, 255, 255, 0.035);
+  --pa-bubble: rgba(255, 255, 255, 0.07);
+  --pa-mine: rgba(255, 255, 255, 0.92);
+  --pa-mine-ink: #141413;
+  --pa-wall-o: 0.07;
+  --pa-glow: rgba(255, 77, 77, 0.09);
+  --pa-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html:not(.dark) .hero--pa {
+  --pa-line: rgba(20, 20, 19, 0.15);
+  --pa-card: rgba(255, 255, 255, 0.55);
+  --pa-bubble: rgba(20, 20, 19, 0.055);
+  --pa-mine: #141413;
+  --pa-mine-ink: #F9F7F2;
+  --pa-wall-o: 0.08;
+  --pa-glow: rgba(255, 77, 77, 0.08);
+}
+
+/* On laptop and desktop screens this hero is drawn at 85%, as if the browser were zoomed to 85%: at 100% the
+   two cards and the whole contents list then fit on the first screen, in both languages (the user's call,
+   2026-12-08, for this piece only). Not with CSS zoom: Safari's zoom handles vh and offsets its own way and
+   pushed the contents below the fold. Instead the shared hero sizes (lab.css) are written out here at 85%,
+   and hero.js draws the two cards at --pa-k with transform: scale. Phones and narrow windows keep 100%. */
+@media (min-width: 1000px) {
+  .hero--pa { --pa-k: 0.85; }
+  .hero--pa .hero__date { margin-top: calc(clamp(128px, 22vh, 230px) * 0.85); font-size: 10.2px; gap: 12px; }
+  .hero--pa .lang-dot { width: 27px; height: 27px; font-size: 8.5px; }
+  .hero--pa .lang-dot span[lang='zh-CN'] { font-size: 10.2px; }
+  .hero--pa .hero__name { margin-top: 22px; font-size: calc(clamp(1.75rem, 4.2vw, 3.3rem) * 0.85); }
+  .hero--pa .hero__title { margin-top: 20px; font-size: calc(clamp(1.05rem, 1.55vw, 1.35rem) * 0.85); }
+  .hero--pa .hero__watch { margin-top: 19px; font-size: 9.4px; gap: 5px 15px; }
+  .hero--pa .hero__watch-label { gap: 8.5px; }
+  .hero--pa .toc { width: min(100%, 22.95rem); margin-bottom: calc(clamp(80px, 12vh, 130px) * 0.85); }
+  .hero--pa .toc li { gap: 8.5px; padding: 2.5px 0; }
+  .hero--pa .toc li::before { font-size: 9.4px; }
+  .hero--pa .toc a { font-size: 11px; gap: 8.5px; }
+  .hero--pa .pa-card { transform-origin: 0 0; transform: scale(var(--pa-k)); }
+}
+
+/* ---------- The three marks ---------- */
+.pa-logo { display: inline-block; flex: none; width: 1em; height: 1em; font-style: normal; background: currentColor;
+  -webkit-mask: var(--pa-art) center / contain no-repeat; mask: var(--pa-art) center / contain no-repeat; }
+.pa-logo--plain { --pa-art: url(/lab/logos/plain.svg); }
+.pa-logo--cold { --pa-art: url(/lab/logos/cold.svg); }
+.pa-logo--warm { background: url(/lab/logos/warm.svg) center / contain no-repeat; -webkit-mask: none; mask: none; }
+
+/* ---------- Background: the wall ---------- */
+.pa-glow { position: absolute; left: 50%; top: 66%; width: 120vw; height: 55vh; translate: -50% -50%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--pa-glow), transparent 70%); }
+.pa-wall { position: absolute; inset: 0; display: flex; justify-content: space-between; gap: 20px; padding: 0 16px; overflow: hidden; pointer-events: none;
+  -webkit-mask: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.55) 26%, rgba(0, 0, 0, 0.12) 38%, rgba(0, 0, 0, 0.12) 62%, rgba(0, 0, 0, 0.55) 74%, #000 100%);
+  mask: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.55) 26%, rgba(0, 0, 0, 0.12) 38%, rgba(0, 0, 0, 0.12) 62%, rgba(0, 0, 0, 0.55) 74%, #000 100%); }
+.pa-wcol { flex: 1; min-width: 0; max-width: 230px; animation: pa-drift var(--d, 80s) linear infinite; animation-delay: calc(var(--c) * -11s); }
+.pa-wcol:nth-child(even) { padding-top: 70px; }
+@keyframes pa-drift { to { translate: 0 -50%; } }
+.hero--pa.is-paused .pa-wcol { animation-play-state: paused; }
+.pa-wb { display: flex; align-items: flex-end; gap: 7px; margin: 0 0 46px; font-family: var(--sans); font-size: 12.5px; line-height: 1.4; opacity: var(--pa-wall-o);
+  transition: opacity 0.5s; }
+.pa-wb .pa-logo { font-size: 18px; margin-bottom: 4px; }
+.pa-wb > span { padding: 7px 11px; border-radius: 13px 13px 13px 4px; background: var(--pa-bubble); box-shadow: 0 0 0 1px var(--pa-line); transition: box-shadow 0.5s; }
+.pa-wb--me { justify-content: flex-end; }
+.pa-wb--me > span { border-radius: 13px 13px 4px 13px; background: var(--pa-mine); color: var(--pa-mine-ink); box-shadow: none; }
+.pa-wb.is-on { opacity: 1; }
+.pa-wb.is-on > span { box-shadow: 0 0 0 1.5px var(--accent), 0 0 22px rgba(255, 77, 77, 0.35); }
+
+/* ---------- Foreground ---------- */
+.hero--pa > .pa-stage { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation: none; font-family: var(--sans); text-align: left; }
+.pa-card { position: absolute; display: flex; flex-direction: column; gap: 12px; pointer-events: auto;
+  animation: pa-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(1.15s + var(--i, 0) * 0.12s); }
+@keyframes pa-in { from { opacity: 0; translate: 0 10px; } }
+.pa-card__head { display: flex; align-items: baseline; gap: 10px; min-height: 22px; }
+.pa-card__head b { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.pa-card__head > span { font-size: 12px; opacity: 0.6; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The three */
+.pa-who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pa-agent { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 16px 6px 12px; border-radius: 10px; background: var(--pa-card); box-shadow: 0 0 0 1px var(--pa-line);
+  text-align: center; cursor: default; transition: box-shadow 0.3s, background-color 0.3s; }
+.pa-agent__mark { position: relative; display: grid; place-items: center; width: 100%; height: 76px; margin-bottom: 6px; }
+.pa-agent__mark .pa-logo { font-size: 60px; transition: translate 0.3s var(--pa-ease), scale 0.3s var(--pa-ease); }
+.pa-agent[data-w='cold'] .pa-logo { font-size: 74px; }
+.pa-agent[data-w='warm'] .pa-logo { font-size: 70px; }
+.pa-agent b { font-size: 14px; font-weight: 700; }
+.pa-agent__is { font-size: 12px; font-weight: 600; color: var(--accent); }
+.pa-agent__by { font-size: 11px; line-height: 1.35; opacity: 0.55; min-height: 2.7em; }
+/* The one typing bobs and shows dots; the one that just answered keeps a red ring */
+.pa-agent__dots { position: absolute; right: 2px; top: -6px; display: flex; gap: 3px; padding: 5px 7px; border-radius: 999px; background: var(--pa-bubble); box-shadow: 0 0 0 1px var(--pa-line);
+  opacity: 0; transition: opacity 0.2s; }
+.pa-agent__dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: pa-dot 0.9s ease-in-out infinite; }
+.pa-agent__dots i:nth-child(2) { animation-delay: 0.15s; }
+.pa-agent__dots i:nth-child(3) { animation-delay: 0.3s; }
+.pa-agent.is-typing .pa-agent__dots { opacity: 1; }
+.pa-agent.is-typing .pa-logo { animation: pa-bob 0.7s ease-in-out infinite alternate; }
+@keyframes pa-bob { to { translate: 0 -5px; } }
+.pa-agent.is-said, .pa-agent:hover { box-shadow: 0 0 0 1.5px var(--accent); }
+.pa-agent.is-said .pa-logo { scale: 1.06; }
+.pa-scale { display: flex; align-items: center; gap: 10px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; }
+.pa-scale i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--pa-line), var(--accent)); }
+
+/* The chat */
+.pa-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pa-chip { padding: 5px 11px; border: 1px solid var(--pa-line); border-radius: 999px; background: var(--pa-card); color: inherit; cursor: pointer;
+  font: 600 11.5px/1.2 var(--sans); white-space: nowrap; transition: border-color 0.25s, color 0.25s, background-color 0.25s; }
+@media (hover: hover) { .pa-chip:hover { border-color: currentColor; } }
+.pa-chip[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+.pa-chip:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
+/* All three talks share one cell, so the card is as tall as the longest and never jumps */
+.pa-talks { display: grid; }
+.pa-talk { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 9px; visibility: hidden; }
+.pa-talk.is-on { visibility: visible; }
+.pa-me { position: relative; align-self: flex-end; max-width: 84%; opacity: 0; translate: 0 6px; transition: opacity 0.35s var(--pa-ease), translate 0.35s var(--pa-ease); }
+.pa-me p { margin: 0; padding: 7px 11px; border-radius: 13px 13px 4px 13px; background: var(--pa-mine); color: var(--pa-mine-ink); font-size: 12.5px; line-height: 1.4; }
+.pa-talk.is-asked .pa-me { opacity: 1; translate: 0 0; }
+.pa-react { position: absolute; left: -12px; bottom: -11px; display: flex; align-items: center; gap: 3px; padding: 2px 6px 2px 4px; border-radius: 999px; background: var(--night, #0b0b0b);
+  box-shadow: 0 0 0 1px var(--pa-line); font-style: normal; font-size: 13px; line-height: 1; opacity: 0; scale: 0.3; transition: opacity 0.3s, scale 0.45s cubic-bezier(0.34, 1.6, 0.64, 1); }
+.pa-react .pa-logo { font-size: 12px; }
+.pa-talk.is-react .pa-react { opacity: 1; scale: 1; }
+.pa-reply { display: flex; align-items: flex-start; gap: 8px; max-width: 94%; opacity: 0; transition: opacity 0.3s; }
+.pa-reply.is-typing, .pa-reply.is-said { opacity: 1; }
+.pa-reply__av { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--pa-bubble); box-shadow: 0 0 0 1px var(--pa-line); }
+.pa-reply__av .pa-logo { font-size: 15px; }
+.pa-reply[data-w='cold'] .pa-reply__av .pa-logo { font-size: 19px; }
+.pa-reply__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pa-reply__box { position: relative; }
+.pa-reply__box p { margin: 0; padding: 7px 11px; border-radius: 13px 13px 13px 4px; background: var(--pa-bubble); box-shadow: 0 0 0 1px var(--pa-line); font-size: 12.5px; line-height: 1.4;
+  opacity: 0; transition: opacity 0.3s; }
+.pa-reply.is-said .pa-reply__box p { opacity: 1; }
+.pa-reply__tag { font-size: 11px; line-height: 1.35; color: var(--accent); opacity: 0; transition: opacity 0.3s 0.15s; }
+.pa-reply.is-said .pa-reply__tag { opacity: 0.9; }
+.pa-dots { position: absolute; left: 0; top: 0; display: none; gap: 4px; padding: 10px 12px; border-radius: 13px 13px 13px 4px; background: var(--pa-bubble); box-shadow: 0 0 0 1px var(--pa-line); }
+.pa-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.5; animation: pa-dot 0.9s ease-in-out infinite; }
+.pa-dots i:nth-child(2) { animation-delay: 0.15s; }
+.pa-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes pa-dot { 50% { translate: 0 -3px; opacity: 1; } }
+.pa-reply.is-typing .pa-dots { display: flex; }
+/* Pointing at an assistant on the left: the others' replies step back */
+.pa-stage[data-focus] .pa-reply.is-said { opacity: 0.35; }
+.pa-stage[data-focus='plain'] .pa-reply[data-w='plain'], .pa-stage[data-focus='warm'] .pa-reply[data-w='warm'], .pa-stage[data-focus='cold'] .pa-reply[data-w='cold'] { opacity: 1; }
+
+/* Above the contents (narrow or short screens): a little tighter */
+.hero--pa.is-top .pa-card { gap: 9px; }
+.hero--pa.is-top .pa-card__head { flex-wrap: wrap; align-items: center; row-gap: 2px; }
+.hero--pa.is-top .pa-card__head b { font-size: 13px; }
+.hero--pa.is-top .pa-card__head > span { flex-basis: 100%; font-size: 11px; }
+.hero--pa.is-top .pa-agent { padding: 12px 4px 9px; }
+.hero--pa.is-top .pa-agent__mark { height: 58px; margin-bottom: 2px; }
+.hero--pa.is-top .pa-agent__mark .pa-logo { font-size: 46px; }
+.hero--pa.is-top .pa-agent[data-w='cold'] .pa-logo { font-size: 56px; }
+.hero--pa.is-top .pa-agent[data-w='warm'] .pa-logo { font-size: 52px; }
+.hero--pa.is-top .pa-me p, .hero--pa.is-top .pa-reply__box p { font-size: 12px; padding: 6px 10px; }
+.hero--pa.is-top .pa-talk { gap: 7px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pa-card { animation: none; }
+  .pa-wcol, .pa-agent .pa-logo { animation: none !important; }
+}

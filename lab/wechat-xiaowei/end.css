@@ -1,0 +1,67 @@
+/* The foot of the Xiaowei piece: its eyes over a small chat that ends in a confirm card (end.js drives it). */
+.xw-end { --wx: #07C160; --me: #95EC69; --xw-eye-glow: 0.45; width: min(100%, 400px); margin: 0 auto; font-family: var(--sans); }
+html:not(.dark) .xw-end { --xw-eye-glow: 0.3; }
+
+/* The eyes, as in the hero, smaller */
+.xw-end__face { --w: 30px; display: flex; justify-content: center; gap: calc(var(--w) * 0.82); padding: 6px 0 2px; cursor: default; }
+.xw-end__eye { display: block; width: var(--w); height: calc(var(--w) * 1.62); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
+.xw-end__eye b { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--wx); transform-origin: 50% 55%; transition: transform 0.09s ease-in;
+  box-shadow: 0 0 calc(var(--w) * 0.5) rgba(7, 193, 96, var(--xw-eye-glow)), 0 0 calc(var(--w) * 1.4) rgba(7, 193, 96, calc(var(--xw-eye-glow) * 0.45)), inset 0 calc(var(--w) * -0.12) calc(var(--w) * 0.3) rgba(0, 0, 0, 0.16); }
+.xw-end__face.is-blink .xw-end__eye b { transform: scaleY(0.08); }
+.xw-end__face.is-busy .xw-end__eye b { transform: scaleY(0.7); transition-duration: 0.4s; }
+.xw-end__face.is-busy.is-blink .xw-end__eye b { transform: scaleY(0.08); transition-duration: 0.09s; }
+.xw-end[data-s='ok'] .xw-end__eye b { transform: scaleY(0.86) translateY(-6%); transition-duration: 0.3s; }
+
+/* The chat: a fixed height, so nothing below it jumps while messages come in */
+.xw-end__chat { position: relative; max-height: 222px; margin-top: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; text-align: left; overflow: hidden; }
+/* Once the card is up the chat is full: the oldest line slides off the top, as in a real chat */
+.xw-end:is([data-s='card'], [data-s='ok'], [data-s='no']) .xw-end__chat { height: 222px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30px); mask-image: linear-gradient(to bottom, transparent, #000 30px); }
+.xw-end__chat > * { flex: none; }
+.xw-end__chat > * { margin: 0; }
+.xw-end__msg { max-width: 82%; padding: 9px 13px; border-radius: 8px; font-size: 13.5px; line-height: 1.45; }
+.xw-end__msg.is-me { align-self: flex-end; background: var(--me); color: #111; }
+.xw-end__msg.is-it { align-self: flex-start; background: var(--best); }
+.xw-end__typing { align-self: flex-start; display: flex; gap: 4px; padding: 12px 14px; border-radius: 8px; background: var(--best); }
+.xw-end__typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--soft); animation: xw-end-dot 1s ease-in-out infinite; }
+.xw-end__typing i:nth-child(2) { animation-delay: 0.15s; } .xw-end__typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes xw-end-dot { 30% { translate: 0 -3px; opacity: 1; } 0%, 60%, 100% { opacity: 0.4; } }
+
+.xw-end__card { align-self: flex-start; width: 76%; padding: 11px 14px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.08); }
+.xw-end__card > p { margin: 0; }
+.xw-end__card-head { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--soft); }
+.xw-end__card-head i { width: 7px; height: 7px; border-radius: 50%; background: var(--wx); }
+.xw-end__card-state { margin-left: auto; color: var(--accent-ink); }
+.xw-end__card-title { margin-top: 7px !important; font-size: 14.5px; font-weight: 600; }
+.xw-end__card-body { margin-top: 2px !important; font-size: 12.5px; color: var(--soft); }
+.xw-end__card-btns { display: flex; gap: 8px; margin-top: 11px !important; }
+.xw-end__card-btns button { flex: 1; height: 32px; border-radius: 6px; font: 600 13px var(--sans); cursor: pointer; transition: filter 0.2s, background-color 0.2s; }
+.xw-end__no { border: 1px solid var(--line); background: none; color: var(--ink); }
+@media (hover: hover) { .xw-end__no:hover { background: var(--best); } }
+.xw-end__ok { border: 0; background: var(--wx); color: #fff; }
+@media (hover: hover) { .xw-end__ok:hover { filter: brightness(1.08); } }
+.xw-end[data-s='ok'] .xw-end__ok { background: var(--best); color: var(--soft); }
+.xw-end[data-s='ok'] .xw-end__card-state { color: var(--wx); }
+
+/* What is on screen in each state */
+.xw-end__chat > * { display: none; }
+.xw-end:not([data-s='idle']) .xw-end__msg.is-me { display: block; animation: xw-end-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.xw-end[data-s='asked'] .xw-end__typing { display: flex; animation: xw-end-in 0.35s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.xw-end:is([data-s='card'], [data-s='ok'], [data-s='no']) .xw-end__card { display: block; }
+.xw-end[data-s='card'] .xw-end__card { animation: xw-end-in 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.xw-end[data-s='no'] .xw-end__card { opacity: 0.45; }
+.xw-end[data-s='no'] .xw-end__card-btns { display: none; }
+.xw-end[data-s='no'] .xw-end__said-no { display: block; animation: xw-end-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.xw-end__chat > .xw-end__hi { display: block; }
+@keyframes xw-end-in { from { opacity: 0; translate: 0 8px; } }
+
+/* The input row: the whole row is the send button, the text already typed */
+.xw-end__send { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 14px; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--best); color: var(--ink); font: 13.5px var(--sans); text-align: left; cursor: pointer; transition: border-color 0.2s, opacity 0.2s; }
+@media (hover: hover) { .xw-end__send:hover { border-color: var(--wx); } }
+.xw-end__input { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xw-end__go { flex: none; padding: 7px 14px; border-radius: 6px; background: var(--wx); color: #fff; font-weight: 600; font-size: 13px; }
+.xw-end:not([data-s='idle']):not([data-s='no']) .xw-end__send { opacity: 0.45; cursor: default; pointer-events: none; }
+.xw-end:not([data-s='idle']):not([data-s='no']) .xw-end__input { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xw-end * { animation: none !important; }
+}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="Where Opus 5.5’s eye for video comes from | Lab" data-title-zh="Opus 5.5 做视频的眼光从哪来 | Lab">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where Opus 5.5’s eye for video comes from | Lab</title>
+<meta name="description" content="One or two sentences about this piece.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Where Opus 5.5’s eye for video comes from | Lab">
+<meta property="og:description" content="One or two sentences about this piece.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/fonts/lab-article.css">
+<script>
+  // Before first paint: theme (same key as the homepage) and language (English unless ?lang=zh or a saved choice says otherwise).
+  (function () {
+    var root = document.documentElement, t, l;
+    try { t = localStorage.theme; l = localStorage.labLang; } catch (e) {}
+    if (t !== 'light') root.classList.add('dark');
+    var q = new URLSearchParams(location.search).get('lang');
+    var lang = q === 'zh' || q === 'en' ? q : (l === 'zh' ? 'zh' : 'en');
+    root.setAttribute('data-lang', lang);
+    root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    // A cross-fade the browser decides to skip (hidden tab, reduced motion) is not an error
+    ['pageswap', 'pagereveal'].forEach(function (type) {
+      window.addEventListener(type, function (e) {
+        if (e.viewTransition) ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { if (e.viewTransition[k]) e.viewTransition[k].catch(function () {}); });
+      });
+    });
+  })();
+</script>
+<link rel="stylesheet" href="/lab/lab.css">
+<link rel="stylesheet" href="/lab/opus-video-making/hero.css">
+<link rel="stylesheet" href="/lab/opus-video-making/end.css">
+<link rel="prefetch" href="/">
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<div id="waves"></div>
+<header class="nav">
+  <a class="nav__mark" href="/" aria-label="Your Name, home">Your Name</a>
+  <nav class="nav__items">
+    <a href="/">Home</a><a href="/lab/" class="">Lab</a>
+    <button type="button" data-theme-toggle aria-label="Toggle theme"></button>
+  </nav>
+</header>
+<main class="shell post">
+      <header class="hero hero--op">
+    <div class="hero__sky" aria-hidden="true"><i class="hero__grain"></i></div>
+    <p class="hero__date"><button type="button" class="lang-dot" data-lang-toggle aria-label="切换到中文"><span lang="en">EN</span><span lang="zh-CN">中</span></button><span>Teardown 2026.10.10</span><span class="hero__min"><span data-l="en" lang="en">1 min</span><span data-l="zh" lang="zh-CN">1 min</span></span></p>
+    <p class="hero__name">It can see now</p>
+    <h1 class="hero__title"><span data-l="en" lang="en">Opus 5.5 now looks at what it renders, but it still can’t hear and can’t tell correct from good</span><span data-l="zh" lang="zh-CN">Opus 5.5 学会了看自己渲出来的画面，但还听不见，也分不清没错和好看</span></h1>
+        <p class="hero__watch">
+      <span class="hero__watch-label"><span data-l="en" lang="en">Video version</span><span data-l="zh" lang="zh-CN">视频版</span></span>
+      <a target="_blank" rel="noopener"><span data-l="en" lang="en">Xiaohongshu</span><span data-l="zh" lang="zh-CN">小红书</span></a>
+      <a target="_blank" rel="noopener"><span data-l="en" lang="en">Bilibili</span><span data-l="zh" lang="zh-CN">B 站</span></a>
+      <a target="_blank" rel="noopener"><span data-l="en" lang="en">Douyin</span><span data-l="zh" lang="zh-CN">抖音</span></a>
+      <a target="_blank" rel="noopener">YouTube</a>
+      <a target="_blank" rel="noopener">X</a>
+    </p>
+    <ol class="toc" data-l="en" lang="en">
+      <li><a href="#how">What I looked at</a></li>
+      <li><a href="#text">It only writes text, and the text renders the video</a></li>
+      <li><a href="#see">Now it can see</a></li>
+      <li><a href="#loop">Seeing closes the loop</a></li>
+      <li><a href="#hear">It still can’t hear</a></li>
+      <li><a href="#taste">Nor can it tell correct from good</a></li>
+      <li><a href="#who">Who trained its eye (my inference)</a></li>
+      <li><a href="#road">What it means for video models and tools</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#verdict">What I make of it</a></li>
+    </ol>
+    <ol class="toc" data-l="zh" lang="zh-CN">
+      <li><a href="#zh-how">我翻了哪些东西</a></li>
+      <li><a href="#zh-text">它只输出文字，视频是文字跑出来的</a></li>
+      <li><a href="#zh-see">这一代看得见了</a></li>
+      <li><a href="#zh-loop">看得见，圈才转起来</a></li>
+      <li><a href="#zh-hear">这个圈管不到声音</a></li>
+      <li><a href="#zh-taste">……还有“没错”和“好看”的差别</a></li>
+      <li><a href="#zh-who">它的眼光是谁训的（我的推断）</a></li>
+      <li><a href="#zh-road">这对视频模型和工具意味着什么</a></li>
+      <li><a href="#zh-limits">局限</a></li>
+      <li><a href="#zh-verdict">我的感受</a></li>
+    </ol>
+  </header>
+
+  <!-- ===================================================== English ===================================================== -->
+  <article class="sheet" data-l="en" lang="en">
+    <p class="post__dek">The article’s own text is left out of this repository. The headings stay, so the opening and the contents list have something to lead to.</p>
+  <section>
+    <h2 id="how">What I looked at</h2>
+    <p>Write this section here.<sup><a href="#fn1" id="r1">1</a></sup></p>
+  </section>
+  <section>
+    <h2 id="text">It only writes text, and the text renders the video</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="see">Now it can see</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="loop">Seeing closes the loop</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="hear">It still can’t hear</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="taste">Nor can it tell correct from good</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="who">Who trained its eye (my inference)</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="road">What it means for video models and tools</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="limits">Limits</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="verdict">What I make of it</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section class="notes">
+    <h2>Notes</h2>
+    <ol>
+      <li id="fn1">A footnote goes here. <a href="#r1">↩</a></li>
+    </ol>
+  </section>
+  </article>
+
+  <!-- ===================================================== 中文 ===================================================== -->
+  <article class="sheet" data-l="zh" lang="zh-CN">
+    <p class="post__dek">这里原来是正文，开源版换成了示例。标题和目录留着，方便你看开场和目录怎么配合。</p>
+  <section>
+    <h2 id="zh-how">我翻了哪些东西</h2>
+    <p>这一节写在这里。<sup><a href="#zh-fn1" id="zh-r1">1</a></sup></p>
+  </section>
+  <section>
+    <h2 id="zh-text">它只输出文字，视频是文字跑出来的</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-see">这一代看得见了</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-loop">看得见，圈才转起来</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-hear">这个圈管不到声音</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-taste">……还有“没错”和“好看”的差别</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-who">它的眼光是谁训的（我的推断）</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-road">这对视频模型和工具意味着什么</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-limits">局限</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-verdict">我的感受</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section class="notes">
+    <h2>注释</h2>
+    <ol>
+      <li id="zh-fn1">脚注写在这里。<a href="#zh-r1">↩</a></li>
+    </ol>
+  </section>
+  </article>
+
+  <div class="post__end"><a href="/lab/">All entries</a><a href="/">Home</a></div>
+</main>
+<script type="module" src="/lab/charts.js"></script>
+<script type="module" src="/lab/lab.js"></script>
+<script type="module" src="/lab/opus-video-making/hero.js"></script>
+<script type="module" src="/lab/opus-video-making/end.js"></script>
+<script type="module" src="/lab/waves.ts"></script>
+</body>
+</html>

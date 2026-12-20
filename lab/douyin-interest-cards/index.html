@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="Why everyone wants playable things made by AI | Lab" data-title-zh="大平台和创业公司都在抢 AI 做的能玩的小东西 | Lab">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why everyone wants playable things made by AI | Lab</title>
+<meta name="description" content="One or two sentences about this piece.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why everyone wants playable things made by AI | Lab">
+<meta property="og:description" content="One or two sentences about this piece.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/fonts/lab-article.css">
+<script>
+  // Before first paint: theme (same key as the homepage) and language (English unless ?lang=zh or a saved choice says otherwise).
+  (function () {
+    var root = document.documentElement, t, l;
+    try { t = localStorage.theme; l = localStorage.labLang; } catch (e) {}
+    if (t !== 'light') root.classList.add('dark');
+    var q = new URLSearchParams(location.search).get('lang');
+    var lang = q === 'zh' || q === 'en' ? q : (l === 'zh' ? 'zh' : 'en');
+    root.setAttribute('data-lang', lang);
+    root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    // A cross-fade the browser decides to skip (hidden tab, reduced motion) is not an error
+    ['pageswap', 'pagereveal'].forEach(function (type) {
+      window.addEventListener(type, function (e) {
+        if (e.viewTransition) ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { if (e.viewTransition[k]) e.viewTransition[k].catch(function () {}); });
+      });
+    });
+  })();
+</script>
+<link rel="stylesheet" href="/lab/lab.css">
+<link rel="stylesheet" href="/lab/douyin-interest-cards/hero.css">
+<link rel="stylesheet" href="/lab/douyin-interest-cards/end.css">
+<link rel="prefetch" href="/">
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<div id="waves"></div>
+<header class="nav">
+  <a class="nav__mark" href="/" aria-label="Your Name, home">Your Name</a>
+  <nav class="nav__items">
+    <a href="/">Home</a><a href="/lab/" class="">Lab</a>
+    <button type="button" data-theme-toggle aria-label="Toggle theme"></button>
+  </nav>
+</header>
+<main class="shell post">
+
+  <header class="hero hero--ic">
+    <div class="hero__sky" aria-hidden="true"><i class="ic-glow"></i><i class="hero__grain"></i></div>
+    <p class="hero__date"><button type="button" class="lang-dot" data-lang-toggle aria-label="切换到中文"><span lang="en">EN</span><span lang="zh-CN">中</span></button><span>Teardown 2026.12.10</span><span class="hero__min"><span data-l="en" lang="en">1 min</span><span data-l="zh" lang="zh-CN">1 min</span></span></p>
+    <p class="hero__name">Playable, in the feed</p>
+    <h1 class="hero__title"><span data-l="en" lang="en">Why everyone wants playable things made by AI</span><span data-l="zh" lang="zh-CN">大平台和创业公司都在抢 AI 做的能玩的小东西</span></h1>
+        <p class="hero__watch">
+      <span class="hero__watch-label"><span data-l="en" lang="en">Video version</span><span data-l="zh" lang="zh-CN">视频版</span></span>
+      <a target="_blank" rel="noopener"><span data-l="en" lang="en">Xiaohongshu</span><span data-l="zh" lang="zh-CN">小红书</span></a>
+      <a target="_blank" rel="noopener"><span data-l="en" lang="en">Bilibili</span><span data-l="zh" lang="zh-CN">B 站</span></a>
+      <a target="_blank" rel="noopener"><span data-l="en" lang="en">Douyin</span><span data-l="zh" lang="zh-CN">抖音</span></a>
+      <a target="_blank" rel="noopener">YouTube</a>
+      <a target="_blank" rel="noopener">X</a>
+    </p>
+    <ol class="toc" data-l="en" lang="en">
+      <li><a href="#card">A card you can play</a></li>
+      <li><a href="#morning">Two cards in a morning</a></li>
+      <li><a href="#cheaper">Cheaper, and easier on the eye</a></li>
+      <li><a href="#makers">More people making them</a></li>
+      <li><a href="#why">Why the platforms push them</a></li>
+      <li><a href="#where">Where each one puts them</a></li>
+      <li><a href="#wechat">What about WeChat</a></li>
+      <li><a href="#startups">Why startups want in too</a></li>
+      <li><a href="#software">Software, like posting a video</a></li>
+      <li><a href="#money">The money</a></li>
+      <li><a href="#missing">What’s still missing</a></li>
+      <li><a href="#verdict">What I make of it</a></li>
+    </ol>
+    <ol class="toc" data-l="zh" lang="zh-CN">
+      <li><a href="#zh-card">一张能玩的卡</a></li>
+      <li><a href="#zh-morning">一上午做两张</a></li>
+      <li><a href="#zh-cheaper">变便宜了，也能看了</a></li>
+      <li><a href="#zh-makers">做的人多了</a></li>
+      <li><a href="#zh-why">平台为什么要推</a></li>
+      <li><a href="#zh-where">各家放在哪</a></li>
+      <li><a href="#zh-wechat">微信呢</a></li>
+      <li><a href="#zh-startups">创业公司为什么也来</a></li>
+      <li><a href="#zh-software">做软件像发视频</a></li>
+      <li><a href="#zh-money">还有钱</a></li>
+      <li><a href="#zh-missing">还缺什么</a></li>
+      <li><a href="#zh-verdict">我的感受</a></li>
+    </ol>
+  </header>
+
+  <!-- ===================================================== English ===================================================== -->
+  <article class="sheet" data-l="en" lang="en">
+    <p class="post__dek">The article’s own text is left out of this repository. The headings stay, so the opening and the contents list have something to lead to.</p>
+  <section>
+    <h2 id="card">A card you can play</h2>
+    <p>Write this section here.<sup><a href="#fn1" id="r1">1</a></sup></p>
+  </section>
+  <section>
+    <h2 id="morning">Two cards in a morning</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="cheaper">Cheaper, and easier on the eye</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="makers">More people making them</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="why">Why the platforms push them</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="where">Where each one puts them</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="wechat">What about WeChat</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="startups">Why startups want in too</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="software">Software, like posting a video</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="money">The money</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="missing">What’s still missing</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section>
+    <h2 id="verdict">What I make of it</h2>
+    <p>Write this section here.</p>
+  </section>
+  <section class="notes">
+    <h2>Notes</h2>
+    <ol>
+      <li id="fn1">A footnote goes here. <a href="#r1">↩</a></li>
+    </ol>
+  </section>
+  </article>
+
+  <!-- ===================================================== 中文 ===================================================== -->
+  <article class="sheet" data-l="zh" lang="zh-CN">
+    <p class="post__dek">这里原来是正文，开源版换成了示例。标题和目录留着，方便你看开场和目录怎么配合。</p>
+  <section>
+    <h2 id="zh-card">一张能玩的卡</h2>
+    <p>这一节写在这里。<sup><a href="#zh-fn1" id="zh-r1">1</a></sup></p>
+  </section>
+  <section>
+    <h2 id="zh-morning">一上午做两张</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-cheaper">变便宜了，也能看了</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-makers">做的人多了</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-why">平台为什么要推</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-where">各家放在哪</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-wechat">微信呢</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-startups">创业公司为什么也来</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-software">做软件像发视频</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-money">还有钱</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-missing">还缺什么</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section>
+    <h2 id="zh-verdict">我的感受</h2>
+    <p>这一节写在这里。</p>
+  </section>
+  <section class="notes">
+    <h2>注释</h2>
+    <ol>
+      <li id="zh-fn1">脚注写在这里。<a href="#zh-r1">↩</a></li>
+    </ol>
+  </section>
+  </article>
+
+  <div class="post__end"><a href="/lab/">All entries</a><a href="/">Home</a></div>
+</main>
+<script type="module" src="/lab/charts.js"></script>
+<script type="module" src="/lab/lab.js"></script>
+<script type="module" src="/lab/douyin-interest-cards/hero.js"></script>
+<script type="module" src="/lab/douyin-interest-cards/end.js"></script>
+<script type="module" src="/lab/waves.ts"></script>
+</body>
+</html>

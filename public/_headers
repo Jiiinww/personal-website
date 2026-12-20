@@ -1,0 +1,33 @@
+# Cloudflare Pages response headers (copied to the site root by Vite).
+# Pages pages themselves keep Cloudflare's default (always revalidate), so a new deploy shows at once.
+
+# Vite names every built JS/CSS file after its content: a changed file gets a new name,
+# so these can be cached for a year without ever going stale.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Self-hosted fonts (scripts/fetch-fonts.py): Google's file paths carry a version, so a file never changes
+# under its name. The /fonts/*.css files themselves keep the default, so a new set shows at once.
+/fonts/files/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Pictures. Cloudflare joins the values when two rules match one file, so no two of these may overlap
+# (tests/headers.test.mjs checks). Drawings that only change by being replaced under a new name in practice: a week.
+/lab/covers/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/lab/logos/*.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/favicon/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Pictures and clips in the articles and on the homepage: a day, then refreshed in the background for a week.
+/lab/*.jpg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/lab/*.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/lab/*.mp4
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/lab/*.mp3
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

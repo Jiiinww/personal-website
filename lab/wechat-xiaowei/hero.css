@@ -1,0 +1,197 @@
+/*
+ * Hero for the Xiaowei piece. Instead of the shared sunrise rim: Xiaowei's own face (two green ovals,
+ * as on its WeChat icon) watching the page, and the eight errands from the "one sentence, eight things"
+ * test running beside it and settling where they really settled. hero.js places and drives everything.
+ * Follows the site theme: night in dark mode, paper in light mode. Text takes the hero's own colour.
+ */
+.hero--xw {
+  --wx: #07C160;
+  --xw-dot: rgba(255, 255, 255, 0.9);
+  --xw-dots: 0.07;
+  --xw-torch: 0.32;
+  --xw-glow: rgba(7, 193, 96, 0.22);
+  --xw-eye-glow: 0.55;
+  --xw-off: #3a3a3a; /* the grey disc behind a cross */
+  --xw-off-ink: rgba(255, 255, 255, 0.75);
+  --xw-tip: rgba(22, 22, 22, 0.9);
+  --xw-tip-line: rgba(255, 255, 255, 0.16);
+  --xw-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html:not(.dark) .hero--xw {
+  --xw-dot: rgba(20, 20, 19, 0.9);
+  --xw-dots: 0.1;
+  --xw-torch: 0.38;
+  --xw-glow: rgba(7, 193, 96, 0.16);
+  --xw-eye-glow: 0.35;
+  --xw-off: #dcd8ce;
+  --xw-off-ink: rgba(20, 20, 19, 0.7);
+  --xw-tip: rgba(251, 250, 246, 0.92);
+  --xw-tip-line: rgba(20, 20, 19, 0.14);
+}
+
+/* The layer the face and the errands live on: over the words, transparent to the pointer */
+.hero--xw > .xw-stage { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation: none; }
+
+/* A faint dot field; a brighter patch of it follows the pointer */
+.xw-dots, .xw-torch > i { position: absolute; left: 0; top: 0;
+  background-image: radial-gradient(circle, var(--xw-dot) 0.9px, transparent 1.3px); background-size: 22px 22px; background-position: 11px 11px; }
+.xw-dots { inset: 0; opacity: var(--xw-dots); }
+/* The patch is a 440px window with a fixed soft mask, moved with transform; the dots inside move the other
+   way by the same amount, so they stay on the grid. Both are transforms only: following the pointer
+   never repaints anything (hero.js sets --tx/--ty on these two elements alone). */
+.xw-torch { position: absolute; left: 0; top: 0; width: 440px; height: 440px; overflow: hidden; opacity: var(--xw-torch);
+  translate: calc(var(--tx, -999px) - 220px) calc(var(--ty, -999px) - 220px); will-change: translate;
+  -webkit-mask-image: radial-gradient(circle 220px at 50% 50%, #000, transparent);
+  mask-image: radial-gradient(circle 220px at 50% 50%, #000, transparent); }
+.xw-torch > i { width: var(--hw, 100vw); height: var(--hh, 100vh); translate: calc(220px - var(--tx, -999px)) calc(220px - var(--ty, -999px)); will-change: translate; }
+/* The eyes light the floor around them */
+.xw-glow { position: absolute; left: 0; top: 0; width: 70vh; aspect-ratio: 1; translate: calc(var(--ex, 20vw) - 50%) calc(var(--ey, 62vh) - 50%); border-radius: 50%;
+  background: radial-gradient(circle, var(--xw-glow), transparent 66%); animation: xw-breathe 6s ease-in-out infinite alternate; }
+@keyframes xw-breathe { from { opacity: 0.75; scale: 0.94; } to { opacity: 1; scale: 1.04; } }
+
+/* ---------- The eyes ---------- */
+.xw-eyes { position: absolute; left: var(--ex, 20%); top: var(--ey, 62%); --w: 64px; display: flex; gap: calc(var(--w) * 0.82); translate: -50% -50%;
+  pointer-events: auto; cursor: pointer; padding: calc(var(--w) * 0.4); animation: xw-in 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) 0.9s both; }
+@keyframes xw-in { from { opacity: 0; scale: 0.6; } }
+.xw-eye { display: block; width: var(--w); height: calc(var(--w) * 1.62); transition: transform 0.35s var(--xw-ease); will-change: transform; } /* own layer: following the pointer moves it, never repaints the glow */
+.xw-eye b { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--wx);
+  box-shadow: 0 0 calc(var(--w) * 0.5) rgba(7, 193, 96, var(--xw-eye-glow)), 0 0 calc(var(--w) * 1.4) rgba(7, 193, 96, calc(var(--xw-eye-glow) * 0.45)), inset 0 calc(var(--w) * -0.12) calc(var(--w) * 0.3) rgba(0, 0, 0, 0.16);
+  transform-origin: 50% 55%; transition: transform 0.09s ease-in; }
+.xw-eyes.is-blink .xw-eye b { transform: scaleY(0.08); }
+/* Squint while it works */
+.xw-eyes.is-busy .xw-eye b { transform: scaleY(0.72); transition-duration: 0.4s; }
+.xw-eyes.is-busy.is-blink .xw-eye b { transform: scaleY(0.08); transition-duration: 0.09s; }
+
+/* ---------- The errands ---------- */
+.xw-jobs { position: absolute; inset: 0; }
+.xw-job { position: absolute; left: 0; top: 0; width: 46px; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 7px;
+  pointer-events: auto; cursor: default; font-family: var(--sans); font-style: normal;
+  transition: opacity 0.45s var(--xw-ease), filter 0.45s var(--xw-ease);
+  animation: xw-pop 0.7s cubic-bezier(0.34, 1.5, 0.64, 1) both; animation-delay: calc(1.2s + var(--i) * 0.07s); }
+@keyframes xw-pop { from { opacity: 0; scale: 0.4; } }
+.xw-job__dial { position: relative; width: 46px; height: 46px; transition: scale 0.45s cubic-bezier(0.34, 1.5, 0.64, 1); animation: xw-float var(--d, 7s) ease-in-out var(--dl, 0s) infinite alternate; }
+@keyframes xw-float { from { translate: -3px 3px; } to { translate: 3px -4px; } }
+.xw-job svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.xw-job__track { stroke-opacity: 0.14; stroke-width: 1.5; }
+.xw-job__arc { stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 0 100; transform: rotate(-90deg); transform-origin: 24px 24px;
+  transition: stroke-dasharray 0.8s var(--xw-ease), stroke 0.5s, stroke-opacity 0.5s; }
+.xw-job__icon { stroke-width: 1.5; transition: opacity 0.5s; }
+.xw-job__icon text { fill: currentColor; stroke: none; font: 600 14px/1 var(--sans); }
+.xw-job__name { width: 64px; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; line-height: 1.3; text-align: center; text-transform: uppercase; opacity: 0.7; transition: opacity 0.4s; }
+html[data-lang='zh'] .xw-job__name { letter-spacing: 0.04em; font-size: 11px; }
+/* The mark in the corner: a tick, a half dot, a cross */
+.xw-job__mark { position: absolute; right: -3px; top: -3px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; scale: 0; transition: scale 0.45s cubic-bezier(0.34, 1.6, 0.64, 1); }
+.xw-job__mark svg { position: static; width: 10px; height: 10px; stroke-width: 2.2; }
+.xw-job__mark .ok { stroke: #fff; }
+.xw-job__mark .no { stroke: var(--xw-off-ink); }
+
+/* Working: a short arc going round */
+.xw-job[data-s='run'] .xw-job__arc { stroke: currentColor; stroke-dasharray: 18 100; animation: xw-spin 0.9s linear infinite; transition: none; }
+@keyframes xw-spin { to { transform: rotate(270deg); } }
+/* Done: full red ring and a tick */
+.xw-job[data-s='done'] .xw-job__arc { stroke-dasharray: 100 0; }
+.xw-job[data-s='done'] .xw-job__mark { scale: 1; background: var(--accent); }
+/* Ready, waiting for my tap: half a ring */
+.xw-job[data-s='half'] .xw-job__arc { stroke-dasharray: 50 100; }
+.xw-job[data-s='half'] .xw-job__mark { scale: 1; background: linear-gradient(90deg, var(--accent) 50%, var(--xw-off) 50%); }
+/* Not done: the ring stops where it stopped, goes grey, the icon dims */
+.xw-job[data-s='fail'] .xw-job__arc { stroke: currentColor; stroke-opacity: 0.32; stroke-dasharray: var(--p, 30) 100; }
+.xw-job:is([data-s='fail'], [data-s='cut']) :is(.xw-job__icon, .xw-job__name) { opacity: 0.38; }
+.xw-job[data-s='fail'] .xw-job__mark { scale: 1; background: var(--xw-off); }
+/* Interrupted because you left: a dashed ring */
+.xw-job[data-s='cut'] .xw-job__arc { stroke: currentColor; stroke-opacity: 0.4; stroke-dasharray: 3 4.3; transform: rotate(-90deg); transition: none; }
+
+/* ---------- Pointing at an errand: it comes forward, the other errands and the clock blur back,
+   a little (still readable), and a card says what happened. The card is nearly opaque, with a light blur
+   of whatever is behind it, so its words are clear and the page still shows through faintly. ---------- */
+.xw-board { transition: opacity 0.45s var(--xw-ease), filter 0.45s var(--xw-ease); }
+.xw-jobs:has(.xw-job:hover) .xw-job:not(:hover),
+.hero--xw:has(.xw-job:hover) .xw-board { opacity: 0.45; filter: blur(1.2px); }
+.xw-job:hover { z-index: 5; }
+.xw-job:hover .xw-job__dial { scale: 1.14; }
+.xw-job:hover :is(.xw-job__name, .xw-job__icon) { opacity: 1; }
+
+.xw-tip { position: absolute; left: 50%; top: calc(100% + 12px); width: max-content; max-width: 18em; padding: 11px 14px 12px; border-radius: 10px;
+  background: var(--xw-tip); box-shadow: 0 0 0 1px var(--xw-tip-line), 0 18px 50px -12px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(5px) saturate(1.2); backdrop-filter: blur(5px) saturate(1.2);
+  text-align: left; white-space: normal; pointer-events: none;
+  opacity: 0; translate: -50% 6px; scale: 0.96; transform-origin: 50% 0;
+  transition: opacity 0.22s ease, translate 0.22s ease, scale 0.22s ease; }
+.xw-job:hover .xw-tip { opacity: 1; translate: -50% 0; scale: 1; transition: opacity 0.38s var(--xw-ease) 0.05s, translate 0.45s var(--xw-ease) 0.05s, scale 0.45s var(--xw-ease) 0.05s; }
+/* Bottom rows open upward, the outermost errands open inward, so the card stays in the hero */
+.xw-job[data-up] .xw-tip { top: auto; bottom: calc(100% + 12px); transform-origin: 50% 100%; translate: -50% -6px; }
+.xw-job[data-up]:hover .xw-tip { translate: -50% 0; }
+.xw-job[data-edge='l'] .xw-tip { left: -6px; translate: 0 6px; transform-origin: 0 0; }
+.xw-job[data-edge='l']:hover .xw-tip { translate: 0 0; }
+.xw-job[data-edge='r'] .xw-tip { left: auto; right: -6px; translate: 0 6px; transform-origin: 100% 0; }
+.xw-job[data-edge='r']:hover .xw-tip { translate: 0 0; }
+/* Name and state share a line when they fit; a long state ("Ready, waiting for my tap") drops to its own */
+.xw-tip__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.35; }
+html[data-lang='zh'] .xw-tip__head { font-size: 12px; letter-spacing: 0.04em; }
+.xw-tip__state { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; opacity: 0.75; }
+.xw-tip__state::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--xw-off); }
+.xw-job[data-s='done'] .xw-tip__state::before { background: var(--accent); }
+.xw-job[data-s='half'] .xw-tip__state::before { background: linear-gradient(90deg, var(--accent) 50%, var(--xw-off) 50%); }
+.xw-job[data-s='run'] .xw-tip__state::before { background: currentColor; animation: xw-blip 0.9s ease-in-out infinite alternate; }
+@keyframes xw-blip { from { opacity: 0.25; } }
+.xw-tip__state > span { display: none; }
+.xw-job[data-s='run'] .xw-tip__state > [data-st='run'],
+.xw-job[data-s='done'] .xw-tip__state > [data-st='done'],
+.xw-job[data-s='half'] .xw-tip__state > [data-st='half'],
+.xw-job[data-s='fail'] .xw-tip__state > [data-st='fail'],
+.xw-job[data-s='cut'] .xw-tip__state > [data-st='cut'] { display: inline; }
+/* The language spans inside a state: only the current language shows (lab.css hides the other) */
+.xw-tip__state > span > span { display: inline; }
+.xw-tip__body { display: block; margin-top: 7px; font-size: 14px; font-weight: 500; line-height: 1.45; letter-spacing: 0; text-transform: none; }
+/* While it is still working, the outcome isn't known yet */
+.xw-job:is([data-s='run'], [data-s='cut']) .xw-tip__body { display: none; }
+
+/* ---------- The clock, the tally, the "you left" notice ---------- */
+.xw-board { position: absolute; left: 0; top: 0; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--sans); text-align: center; white-space: nowrap;
+  animation: xw-pop 0.7s ease both 1.1s; }
+.xw-board__time { font-size: 22px; font-weight: 600; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.xw-board__note { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.55; }
+html[data-lang='zh'] .xw-board__note { letter-spacing: 0.06em; font-size: 11px; }
+.xw-board__sum { font-size: 12px; font-weight: 500; opacity: 0; translate: 0 4px; transition: opacity 0.5s, translate 0.5s; }
+.xw-board__sum b { color: var(--accent); font-weight: 600; }
+.xw-board.is-over .xw-board__sum { opacity: 0.9; translate: 0 0; }
+
+.xw-toast { position: absolute; left: var(--ex, 20%); top: 0; translate: -50% -100%; width: min(19em, 42vw); padding: 11px 14px; border-radius: 10px;
+  background: var(--xw-tip); box-shadow: 0 0 0 1px rgba(7, 193, 96, 0.5), 0 18px 50px -12px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2);
+  font: 13px/1.5 var(--sans); text-align: left; opacity: 0; scale: 0.96; pointer-events: none; transition: opacity 0.35s var(--xw-ease), scale 0.35s var(--xw-ease); }
+.xw-toast.is-on { opacity: 1; scale: 1; }
+.xw-toast small { display: block; margin-top: 4px; font-size: 11px; opacity: 0.6; }
+
+/* ---------- Phones and tablets: eyes small over the date, the errands in one row above the contents ---------- */
+.hero--xw.is-narrow .xw-job { width: 34px; gap: 5px; }
+.hero--xw.is-narrow .xw-job__dial { width: 34px; height: 34px; }
+.hero--xw.is-narrow .xw-job__name { width: auto; white-space: nowrap; font-size: 8px; letter-spacing: 0.04em; }
+html[data-lang='zh'] .hero--xw.is-narrow .xw-job__name { font-size: 9.5px; }
+.hero--xw.is-narrow .xw-job__mark { width: 13px; height: 13px; }
+.hero--xw.is-narrow .xw-job__mark svg { width: 8px; height: 8px; }
+.hero--xw.is-narrow .xw-tip { max-width: min(15em, 70vw); }
+.hero--xw.is-narrow .xw-board { translate: -50% -100%; flex-direction: row; gap: 10px; align-items: baseline; }
+.hero--xw.is-narrow .xw-board__time { font-size: 14px; }
+.hero--xw.is-narrow .xw-board__note { font-size: 9px; }
+.hero--xw.is-narrow .xw-toast { width: min(20em, 84vw); translate: -50% 0; }
+/* Room for the row of errands between the video links and the contents */
+.hero--xw.is-narrow .hero__watch { margin-bottom: 96px; }
+@media (max-width: 600px) {
+  .hero--xw.is-narrow .xw-board__note { display: none; }
+  .hero--xw.is-narrow .xw-job__name { white-space: normal; width: 42px; text-align: center; line-height: 1.25; }
+}
+.hero--xw [hidden] { display: none !important; }
+/* Short windows (a laptop with Safari's toolbars, say): less air above the date, so the contents and the
+   errands both stay on the first screen */
+@media (max-height: 820px) and (min-width: 700px) {
+  .hero.hero--xw { min-height: max(100vh, 600px); }
+  .hero--xw .hero__date { margin-top: clamp(96px, 15vh, 128px); }
+  .hero--xw .toc { margin-bottom: max(10vh, 64px); }
+  .hero--xw .hero__name { margin-top: 20px; }
+  .hero--xw .hero__title { margin-top: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xw-glow, .xw-eyes, .xw-job, .xw-job__dial, .xw-board { animation: none !important; }
+}

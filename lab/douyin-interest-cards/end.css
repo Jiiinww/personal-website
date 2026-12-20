@@ -1,0 +1,30 @@
+/* The foot of the interest-cards piece (end.js): a feed with a gap in it, and a red card waiting underneath. */
+.ic-end { position: relative; display: flex; flex-direction: column; align-items: center; width: min(300px, 100%); margin: 0 auto; font-family: var(--sans); }
+.ic-end__defs { position: absolute; }
+.ic-end__feed { width: 176px; height: 236px; padding: 10px; border: 1.5px solid currentColor; border-radius: 22px; overflow: hidden; transition: border-color 0.3s; }
+.ic-end__strip { display: flex; flex-direction: column; gap: 8px; margin-top: -14px; transition: transform 0.8s cubic-bezier(0.5, 0, 0.12, 1); }
+.ic-end__v { display: block; height: 76px; border-radius: 10px; overflow: hidden; opacity: 0.5; transition: opacity 0.3s, transform 0.45s cubic-bezier(0.22, 0.9, 0.24, 1); }
+.ic-end__v svg { display: block; width: 100%; height: 100%; }
+.ic-end__gap { display: block; height: 72px; border: 1.5px dashed color-mix(in srgb, currentColor 42%, transparent); border-radius: 12px; transition: border-color 0.25s, background-color 0.25s; }
+.ic-end__way { width: 12px; height: 40px; margin: 12px 0; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.3s; }
+.ic-end__card { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; width: 154px; height: 72px; padding: 11px 13px 12px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; text-align: left; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 14px 30px -14px rgba(255, 46, 46, 0.7); font-family: var(--sans); }
+.ic-end__card > span { font-size: 11px; line-height: 1; opacity: 0.85; }
+.ic-end__card > b { font-size: 17px; font-weight: 700; line-height: 1; }
+@media (hover: hover) { .ic-end__card:hover { background: color-mix(in srgb, var(--accent) 88%, #000); } }
+.ic-end__card:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.ic-end__card.is-back { transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1); }
+.ic-end__card.is-hop { animation: ic-hop 0.85s cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes ic-hop { 0%, 100% { transform: none; } 35% { transform: translateY(-34px); } 70% { transform: translateY(4px); } }
+/* In the hand: the videos make room, and the gap says yes when the card is close */
+.ic-end.is-held .ic-end__card { cursor: grabbing; }
+.ic-end.is-held .ic-end__way { opacity: 0.25; }
+.ic-end.is-held .ic-end__gap { border-color: var(--accent); }
+.ic-end.is-near .ic-end__gap { background: rgba(255, 77, 77, 0.16); }
+.ic-end.is-near .ic-end__v:first-child { transform: translateY(-7px); }
+.ic-end.is-near .ic-end__v:last-child { transform: translateY(7px); }
+.ic-end.is-in .ic-end__v { transform: none; opacity: 0.85; }
+.ic-end.is-in .ic-end__way { opacity: 0; }
+.ic-end.is-swipe .ic-end__card { transition: opacity 0.25s ease; opacity: 0; }
+.ic-end.is-swipe .ic-end__gap { background: var(--accent); border-color: var(--accent); border-style: solid; }
+.ic-end.is-swipe .ic-end__strip { transform: translateY(-84px); }
+@media (prefers-reduced-motion: reduce) { .ic-end * { transition: none !important; animation: none !important; } }

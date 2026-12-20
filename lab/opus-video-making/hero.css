@@ -1,0 +1,140 @@
+/*
+ * Hero for the Opus video piece: the same film, twice. Instead of the shared sunrise rim, two screens
+ * beside the contents, on one clock. Right, what you see: the CAPTCHA short (one of the 23 films Opus 5.5
+ * made for us) as handed in, 900 frames with sound (muted until asked). Left, what it saw: only the 15
+ * stills it checked, each held until the next, through a viewfinder, and no sound at all.
+ * hero.js places and drives it. Follows the site theme: night in dark mode, paper in light mode.
+ */
+.hero--op {
+  --op-line: rgba(255, 255, 255, 0.16);
+  --op-card: rgba(255, 255, 255, 0.04);
+  --op-edge: rgba(255, 255, 255, 0.07);
+  --op-glow: rgba(255, 77, 77, 0.1);
+  --op-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html:not(.dark) .hero--op {
+  --op-line: rgba(20, 20, 19, 0.16);
+  --op-card: rgba(255, 255, 255, 0.5);
+  --op-edge: rgba(255, 255, 255, 0.85);
+  --op-glow: rgba(255, 77, 77, 0.08);
+}
+
+/* A faint red bloom behind the screens, like the light of a monitor in a dark room */
+.op-glow { position: absolute; left: 50%; top: 66%; width: 120vw; height: 50vh; translate: -50% -50%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--op-glow), transparent 70%); }
+
+/* The wall of stills: tilted back, dim, fading out behind the title; drifts up one pass (5 rows) a minute */
+.op-wall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.6s ease;
+  -webkit-mask: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.55) 26%, rgba(0, 0, 0, 0.12) 38%, rgba(0, 0, 0, 0.12) 62%, rgba(0, 0, 0, 0.55) 74%, #000 100%);
+  mask: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.55) 26%, rgba(0, 0, 0, 0.12) 38%, rgba(0, 0, 0, 0.12) 62%, rgba(0, 0, 0, 0.55) 74%, #000 100%); }
+.op-wall.is-in { opacity: 1; }
+.op-wall__in { position: absolute; left: -10%; right: -10%; top: -12%; display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px;
+  transform: perspective(1600px) rotateX(16deg) scale(0.82); transform-origin: 50% 0; }
+.op-wall__in { animation: op-drift 60s linear infinite; }
+@keyframes op-drift { from { translate: 0 0; } to { translate: 0 calc(-5 / var(--rows, 15) * 100%); } }
+.op-wall__in i { position: relative; aspect-ratio: 16 / 9; border-radius: 3px; background: var(--sheet) var(--x) var(--y) / 1000% 600% no-repeat;
+  opacity: 0.1; filter: grayscale(0.7); transition: opacity 0.35s, filter 0.35s, box-shadow 0.35s; }
+html:not(.dark) .op-wall__in i { opacity: 0.11; }
+.op-wall__in i.is-on { opacity: 1; filter: none; box-shadow: 0 0 0 2px var(--accent), 0 0 24px rgba(255, 77, 77, 0.45); }
+.op-wall__in i.is-seen { opacity: 0.3; filter: none; }
+.op-wall__in i.is-seen::after { content: ''; position: absolute; right: 6%; top: 8%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: var(--accent); }
+
+.hero--op > .op-stage { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation: none; font-family: var(--sans); text-align: left; }
+
+/* ---------- A screen: heading, the picture, a bar, two numbers ---------- */
+.op-scr { position: absolute; display: flex; flex-direction: column; gap: 10px; pointer-events: auto;
+  animation: op-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(1.15s + var(--i, 0) * 0.1s); }
+@keyframes op-in { from { opacity: 0; translate: 0 10px; } }
+.op-scr__head { display: flex; align-items: baseline; gap: 10px; min-height: 26px; }
+.op-scr__head b { font-size: 15px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
+.op-scr__head > span { font-size: 12px; opacity: 0.6; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-scr--it .op-scr__head b { color: var(--accent); }
+
+.op-scr__box { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #1b1915; cursor: pointer;
+  box-shadow: 0 0 0 1px var(--op-line), 0 18px 40px -22px rgba(0, 0, 0, 0.7); }
+.op-v { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* What it saw: a viewfinder over a held still; a shutter blink when it takes the next one */
+.op-vf { position: absolute; inset: 10px; pointer-events: none; --c: rgba(255, 77, 77, 0.95);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 18px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 18px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 18px 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px 18px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 18px 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px 18px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 18px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 18px;
+  background-repeat: no-repeat; }
+.op-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.op-flash.is-on { animation: op-shutter 0.42s ease-out; }
+@keyframes op-shutter { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+.op-wait { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, 0.55); font-size: 13px; letter-spacing: 0.08em;
+  background: #141311; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.op-scr--it.is-blank .op-wait { opacity: 1; }
+.op-tag, .op-deaf, .op-heard { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px;
+  background: rgba(14, 14, 13, 0.78); color: #fff; font-size: 11.5px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.op-tag { left: 16px; top: 16px; }
+.op-tag b { font-weight: 700; }
+.op-tag__eye svg { width: 15px; height: 9px; fill: none; stroke: var(--accent); stroke-width: 1.6; display: block; }
+.op-tag__eye svg circle { fill: var(--accent); stroke: none; }
+.op-deaf { right: 16px; bottom: 16px; background: var(--accent); font-weight: 700; }
+.op-deaf svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* What you see: the film; a play button until it plays; a note while its sound is on */
+.op-go { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(14, 14, 13, 0.7); color: #fff; cursor: pointer; transition: opacity 0.3s, scale 0.3s; }
+.op-go svg { width: 20px; height: 20px; fill: currentColor; }
+.op-go .op-i-pause { display: none; }
+@media (hover: hover) { .op-go:hover { scale: 1.08; } }
+.op-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hero--op.is-playing .op-go { opacity: 0; }
+.hero--op.is-playing .op-scr__box:hover .op-go { opacity: 1; }
+.hero--op.is-playing .op-go .op-i-play { display: none; }
+.hero--op.is-playing .op-go .op-i-pause { display: block; }
+.op-heard { left: 16px; bottom: 16px; background: var(--accent); font-weight: 600; opacity: 0; translate: 0 6px; transition: opacity 0.3s, translate 0.3s var(--op-ease); }
+.hero--op.is-sound .op-heard { opacity: 1; translate: 0 0; }
+
+.op-sound { margin-left: auto; flex: none; align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px;
+  border: 1px solid var(--op-line); border-radius: 999px; background: var(--op-card); color: inherit; cursor: pointer;
+  font: 600 11px/1 var(--sans); letter-spacing: 0.04em; white-space: nowrap; transition: border-color 0.3s, color 0.3s; }
+@media (hover: hover) { .op-sound:hover { border-color: currentColor; } }
+.op-sound:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
+.op-sound svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.op-sound .op-spk { fill: currentColor; stroke: none; }
+.op-sound .op-on, .op-sound__on { display: none; }
+.op-sound[aria-pressed='true'] { color: var(--accent); border-color: rgba(255, 77, 77, 0.5); }
+.op-sound[aria-pressed='true'] .op-on, .op-sound[aria-pressed='true'] .op-sound__on { display: inline; }
+.op-sound[aria-pressed='true'] .op-off, .op-sound[aria-pressed='true'] .op-sound__off { display: none; }
+
+/* The bar: where the film is; on the left, a tick for each still it took. Drag to move through it. */
+.op-bar { position: relative; height: 14px; cursor: ew-resize; touch-action: none; }
+.op-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 2px; border-radius: 1px; background: var(--op-line); }
+.op-bar__fill { position: absolute; left: 0; top: 6px; height: 2px; width: calc(var(--p, 0) * 100%); border-radius: 1px; background: currentColor; }
+.op-bar__fill::after { content: ''; position: absolute; right: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.op-bar--it .op-bar__fill { opacity: 0.45; }
+.op-bar__eye { position: absolute; left: calc(var(--t) * 100%); top: 3px; width: 2px; height: 8px; margin-left: -1px; border-radius: 1px; background: currentColor; opacity: 0.35; transition: opacity 0.25s, background-color 0.25s; }
+.op-bar__eye.is-seen { background: var(--accent); opacity: 1; }
+.op-bar:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+.op-scr__nums { display: flex; gap: 22px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.op-scr__nums span { opacity: 0.85; }
+.op-scr__nums b { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin-right: 2px; }
+.op-scr__nums .is-red { color: var(--accent); opacity: 1; }
+
+/* ---------- Above the contents (narrow or short screens): smaller type ---------- */
+.hero--op.is-top .op-scr { gap: 7px; }
+.hero--op.is-top .op-scr__head { flex-wrap: wrap; align-items: center; align-content: flex-start; row-gap: 3px; height: 42px; min-height: 0; }
+.hero--op.is-top .op-scr__head b { font-size: 13px; }
+.hero--op.is-top .op-scr__head > span { flex-basis: 100%; order: 3; font-size: 11px; }
+.hero--op.is-top .op-tag { left: 8px; top: 8px; font-size: 10px; padding: 4px 7px; }
+.hero--op.is-top .op-deaf, .hero--op.is-top .op-heard { right: 8px; bottom: 8px; left: auto; font-size: 10px; padding: 4px 7px; }
+.hero--op.is-top .op-heard { display: none; }
+.hero--op.is-top .op-vf { inset: 6px; }
+.hero--op.is-top .op-go { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
+.hero--op.is-top .op-scr__nums { gap: 12px; font-size: 11px; }
+.hero--op.is-top .op-scr__nums b { font-size: 17px; }
+.hero--op.is-top .op-sound { padding: 4px 8px 4px 6px; font-size: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .op-scr { animation: none; }
+  .op-flash.is-on { animation: none; }
+  .op-wall__in { animation: none; }
+}

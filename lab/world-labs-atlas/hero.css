@@ -1,0 +1,134 @@
+/*
+ * Hero for the Atlas piece. Instead of the shared sunrise rim: one room, drawn as splats left of a seam
+ * (Atlas's video side) and as a mesh with collision boxes right of it (its 3D side). Things it made up
+ * are circled in red. hero.js draws and drives everything; this file styles the pieces over the canvas.
+ * Follows the site theme: night in dark mode, paper in light mode.
+ */
+.hero--wl {
+  --wl-tip: rgba(22, 22, 22, 0.9);
+  --wl-tip-line: rgba(255, 255, 255, 0.16);
+  --wl-veil: rgba(11, 11, 11, 0.8);
+  --wl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --wl-key: rgba(255, 255, 255, 0.1);
+}
+html:not(.dark) .hero--wl {
+  --wl-tip: rgba(251, 250, 246, 0.92);
+  --wl-tip-line: rgba(20, 20, 19, 0.14);
+  --wl-veil: rgba(249, 247, 242, 0.84);
+  --wl-key: rgba(20, 20, 19, 0.06);
+}
+
+.wl-scene { position: absolute; left: 0; top: 0; animation: wl-in 1.2s ease both; }
+.wl-scene--mesh { animation-delay: 0.2s; }
+@keyframes wl-in { from { opacity: 0; } }
+/* Walking: the picture drops to Frameboy's 432 lines, and shows it */
+.hero--wl.is-walking .wl-scene { image-rendering: pixelated; }
+/* Behind the words the room steps back, so they stay easy to read */
+.wl-veil { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 36% 52% at 50% 50%, var(--wl-veil), transparent 100%); }
+
+/* Over the words, transparent to the pointer; only the rings and the board take it */
+.hero--wl > .wl-stage { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation: none; font-family: var(--sans); }
+
+/* ---------- The axis over the seam ---------- */
+/* Moved along the seam with translate only (hero.js), so following the pointer never triggers layout */
+.wl-axis { position: absolute; left: 0; top: 90px; display: flex; align-items: center; translate: 50vw 0; gap: 12px; will-change: translate;
+  font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+  opacity: 0; transition: opacity 0.5s; }
+.wl-axis.is-on { opacity: 1; }
+html[data-lang='zh'] .wl-axis { letter-spacing: 0.08em; font-size: 11px; }
+.wl-axis b { padding: 4px 10px; border: 1px solid currentColor; border-radius: 99px; font-weight: 600; background: var(--night); }
+.wl-axis span { opacity: 0.6; transition: opacity 0.3s; }
+.wl-axis .is-off { opacity: 0; }
+/* The pill sits on the seam; the labels hang off either side of it */
+.wl-axis__l, .wl-axis__r { position: absolute; top: 50%; translate: 0 -50%; }
+.wl-axis__l { right: calc(100% + 12px); }
+.wl-axis__r { left: calc(100% + 12px); }
+.wl-axis__l::before { content: '← '; }
+.wl-axis__r::after { content: ' →'; }
+
+/* ---------- Rings round the made-up things ---------- */
+.wl-rings { position: absolute; inset: 0; }
+.wl-ring { position: absolute; left: 0; top: 0; will-change: translate; width: calc(var(--r, 30px) * 2); aspect-ratio: 1; margin: calc(var(--r, 30px) * -1) 0 0 calc(var(--r, 30px) * -1);
+  border-radius: 50%; font-style: normal; opacity: 0; scale: 0.6; pointer-events: none;
+  transition: opacity 0.5s var(--wl-ease), scale 0.6s cubic-bezier(0.34, 1.5, 0.64, 1), width 0.3s var(--wl-ease), margin 0.3s var(--wl-ease); }
+.wl-ring.is-on { opacity: 1; scale: 1; pointer-events: auto; }
+.wl-ring > b { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--accent); box-shadow: 0 0 0 4px rgba(255, 77, 77, 0.1);
+  animation: wl-pulse 2.6s ease-in-out infinite; }
+@keyframes wl-pulse { 50% { scale: 1.06; box-shadow: 0 0 0 7px rgba(255, 77, 77, 0.04); } }
+.wl-ring:hover > b { border-width: 2px; animation-play-state: paused; }
+.wl-rings:has(.wl-ring:hover) .wl-ring.is-on:not(:hover) { opacity: 0.35; }
+.wl-ring:hover { z-index: 3; }
+
+/* The card: same build as the Xiaowei hero's */
+.wl-tip { position: absolute; left: 50%; top: calc(100% + 10px); width: max-content; max-width: 18em; translate: -50% 6px;
+  padding: 10px 13px 11px; border: 1px solid var(--wl-tip-line); border-radius: 10px; background: var(--wl-tip);
+  -webkit-backdrop-filter: blur(5px) saturate(1.2); backdrop-filter: blur(5px) saturate(1.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); text-align: left; color: inherit;
+  opacity: 0; visibility: hidden; transition: opacity 0.3s var(--wl-ease), translate 0.35s var(--wl-ease), visibility 0s linear 0.3s; }
+.wl-ring:hover .wl-tip { opacity: 1; visibility: visible; translate: -50% 0; transition-delay: 0s; }
+.wl-ring[data-up] .wl-tip { top: auto; bottom: calc(100% + 10px); translate: -50% -6px; }
+.wl-ring[data-up]:hover .wl-tip { translate: -50% 0; }
+.wl-ring[data-side='r'] .wl-tip { left: auto; right: 0; translate: 0 6px; }
+.wl-ring[data-side='l'] .wl-tip { left: 0; translate: 0 6px; }
+.wl-ring:is([data-side='r'], [data-side='l']):hover .wl-tip { translate: 0 0; }
+.wl-tip__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12px; font-weight: 600; line-height: 1.35; }
+.wl-tip__state { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+html[data-lang='zh'] .wl-tip__state { letter-spacing: 0.04em; font-size: 11px; }
+.wl-tip__body { display: block; margin-top: 5px; font-size: 12px; line-height: 1.5; opacity: 0.8; }
+
+/* ---------- The board, right of the contents ---------- */
+.wl-board { position: absolute; right: clamp(24px, 3.4vw, 56px); top: 90px; width: 15.5em; display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+  padding: 14px 16px 13px; border: 1px solid var(--wl-tip-line); border-radius: 12px; background: var(--wl-tip);
+  -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2);
+  font-size: 11px; line-height: 1.4; text-align: left; animation: wl-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.3s both; }
+@keyframes wl-up { from { opacity: 0; translate: 0 10px; } }
+.wl-board__visit { font-family: var(--label); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; text-transform: uppercase; line-height: 1; }
+html[data-lang='zh'] .wl-board__visit { font-family: var(--sans); font-size: 18px; letter-spacing: 0.02em; }
+.wl-board__visit b { display: inline-block; color: var(--accent); }
+.wl-board.is-tick .wl-board__visit b { animation: wl-tick 0.5s cubic-bezier(0.34, 1.6, 0.64, 1); }
+@keyframes wl-tick { from { scale: 0.4; opacity: 0; } }
+.wl-board__note { opacity: 0.6; }
+.wl-board__legend { display: flex; align-items: flex-start; gap: 8px; margin-top: 4px; }
+.wl-board__legend i { flex: none; margin-top: 1px; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--accent); }
+.wl-board__again { pointer-events: auto; display: inline-flex; white-space: nowrap; align-items: center; gap: 8px; margin-top: 6px; padding: 7px 14px; border: 1px solid currentColor; border-radius: 99px;
+  font: 600 10px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: inherit; background: transparent; cursor: pointer;
+  transition: background-color 0.3s, color 0.3s; }
+html[data-lang='zh'] .wl-board__again { letter-spacing: 0.06em; font-size: 11px; }
+.wl-board__again svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.6s var(--wl-ease); }
+@media (hover: hover) { .wl-board__again:hover { background: currentColor; } }
+@media (hover: hover) { .wl-board__again:hover > * { color: var(--night); } }
+@media (hover: hover) { .wl-board__again:hover svg { rotate: 300deg; stroke: var(--night); } }
+.wl-board__again:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
+.wl-board__keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
+.wl-keys { display: inline-flex; gap: 3px; }
+.wl-keys kbd { display: inline-grid; place-items: center; width: 19px; height: 19px; border: 1px solid var(--wl-tip-line); border-radius: 4px; background: var(--wl-key);
+  font: 600 9px/1 var(--sans); }
+.wl-board__walk { opacity: 0.6; }
+.wl-board__clock { display: none; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.hero--wl.is-walking .wl-board__clock { display: inline; }
+.hero--wl.is-walking .wl-board__walk { display: none; }
+.wl-board__fine { margin-top: 2px; font-size: 10px; opacity: 0.42; }
+/* Narrow: one row under the video links (hero.js centres it and moves the contents down); no walking here */
+.hero--wl.is-narrow .wl-board { right: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; max-width: calc(100% - 32px); }
+.hero--wl.is-narrow .wl-board :is(.wl-board__legend, .wl-board__again) { margin-top: 0; }
+.hero--wl.is-narrow .wl-board__keys { display: none; }
+.wl-board.is-compact { gap: 5px; padding: 11px 13px; width: max-content; max-width: 15em; }
+.wl-board.is-compact :is(.wl-board__note, .wl-board__fine, .wl-board__walk) { display: none; }
+.wl-board.is-compact .wl-board__visit { font-size: 18px; }
+.wl-board.is-compact .wl-board__again { margin-top: 3px; }
+
+/* ---------- Notice ---------- */
+.wl-toast { position: absolute; left: 50%; bottom: 14vh; translate: -50% 10px; max-width: min(26em, 86vw); padding: 10px 16px; border: 1px solid var(--wl-tip-line); border-radius: 10px;
+  background: var(--wl-tip); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 12px; line-height: 1.45;
+  opacity: 0; transition: opacity 0.4s var(--wl-ease), translate 0.4s var(--wl-ease); }
+.wl-toast.is-on { opacity: 1; translate: -50% 0; }
+/* Placed by hero.js next to the board */
+.wl-toast.is-placed { bottom: auto; z-index: 3; }
+.wl-toast.is-placed:not(.is-right) { display: flex; align-items: center; justify-content: center; }
+.wl-toast.is-placed.is-right { translate: 0 6px; width: max-content; max-width: min(20em, 86vw); }
+.wl-toast.is-placed.is-right.is-on { translate: 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-scene, .wl-board, .wl-ring > b { animation: none; }
+}

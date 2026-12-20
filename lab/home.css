@@ -1,0 +1,187 @@
+/* Lab home: the canvas of piles, and the list on sanded paper. Palette, type and nav come from lab.css. */
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --board: #FCFAF4; --paper-art: url('/lab/hero/paper-light.jpg'); --paper-mix: multiply; }
+html.dark { --board: #141312; --paper-art: url('/lab/hero/paper-dark.jpg'); --paper-mix: screen; }
+/* The list's ground: fine sanded paper, the whole page, fixed to the window. The texture is mixed into the
+   page colour (light: a near-white grain multiplied in; dark: a near-black grain screened in), so the same
+   rule also draws the band that fades out under the bars at the top, lined up with it. */
+.dc { --paper: var(--paper-art) 0 0 / 520px, var(--board); }
+
+.dc { position: relative; z-index: 10; }
+.dc-view { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dc-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.dc.is-dragging .dc-view { cursor: grabbing; }
+.dc.is-dragging .dc-card { pointer-events: none; }
+.dc.is-list .dc-view, .dc.is-list .dc-map, .dc.is-list .dc-hint { display: none; }
+.dc-world { position: absolute; inset: 0; transform-origin: 50% 50%; --lean: 0deg; }
+.dc-item { position: absolute; left: 0; top: 0; }
+/* dish.css gives every cover layer its own compositing layer (for Safari). On a table that moves and zooms
+   those layers get stretched and redrawn late: blurry covers, and covers that blink while dragging. Here
+   they are painted with the card instead. */
+.dc-world .dish, .dc-world .dish::before, .dc-world .dish *, .dc-row .dish, .dc-row .dish::before, .dc-row .dish * { will-change: auto; }
+
+.dc-cover__box { width: 420px; padding: 34px 34px 30px; background: var(--bg); border: 1px solid var(--line-strong); }
+.dc-cover h1 { margin: 0; font: 900 120px/0.8 var(--label); letter-spacing: -0.05em; }
+.dc-cover p { margin: 22px 0 0; font: 400 17px/1.5 var(--serif); }
+.dc-cover__n { display: block; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); font: 10px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.dc-cover__n [lang='zh-CN'] { font-family: var(--sans); }
+
+.dc-label { width: 520px; pointer-events: none; }
+.dc-label__in { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.dc-hand { font: 400 clamp(64px, 7vw, 104px)/0.9 var(--hand); letter-spacing: -0.02em; color: var(--fg); }
+.dc-label .dc-hand { rotate: -3deg; }
+.dc-label__zh { font: 600 22px/1 var(--sans); color: var(--muted); }
+.dc-label sup { font: 12px/1 var(--mono); color: var(--accent); }
+
+.dc-card { display: flex; flex-direction: column; gap: 10px; width: 236px; padding: 18px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line); rotate: calc(var(--rot, 0deg) + var(--lean, 0deg)); transition: box-shadow 0.5s var(--ease-out), border-color 0.3s, translate 0.5s var(--ease-out); }
+@media (hover: hover) { .dc-card:hover { translate: 0 -6px; border-color: var(--line-strong); box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.22); } }
+.dc-dish { width: 76px; margin-bottom: 6px; }
+.dc-meta { display: flex; gap: 12px; font: 10px/1 var(--mono); letter-spacing: 0.1em; color: var(--muted); }
+.dc-meta > span:first-child { color: var(--accent); margin-right: auto; }
+.dc-meta [lang], .dc-row__min [lang] { font: inherit; letter-spacing: inherit; }
+.dc-name { font: 700 16px/1.05 var(--label); text-transform: uppercase; letter-spacing: -0.01em; transition: color 0.3s; }
+@media (hover: hover) { .dc-card:hover .dc-name { color: var(--accent); } }
+.dc-title { font: 400 13px/1.5 var(--serif); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dc-card.is-found { animation: dc-found 1.4s var(--ease-out); }
+@keyframes dc-found { 0% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.7); border-color: var(--accent); } 100% { box-shadow: 0 0 0 28px rgba(255, 77, 77, 0); } }
+
+/* ---------- HUD ---------- */
+.dc-hud { position: absolute; z-index: 5; }
+.dc-hud--top { position: fixed; top: 92px; left: 0; right: 0; z-index: 45; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 0 clamp(16px, 2.4vw, 32px); pointer-events: none; }
+.dc-hud--top > * { pointer-events: auto; }
+.dc-chips, .dc-tools { display: flex; align-items: center; }
+.dc-chips button, .dc-search-btn, .dc-mode button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--bg) 84%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--fg); cursor: pointer; font: 700 9px/1 var(--label); letter-spacing: 0.12em; text-transform: uppercase; transition: border-color 0.25s, background-color 0.25s, color 0.25s, box-shadow 0.25s; }
+.dc-hud [lang='zh-CN'] { font: 600 12px/1 var(--sans); letter-spacing: 0.04em; }
+.dc-chips sup { font: 9px/1 var(--mono); color: var(--muted); letter-spacing: 0; }
+@media (hover: hover) { .dc-chips button:hover, .dc-search-btn:hover, .dc-mode button:not(.is-on):hover { border-color: var(--line-strong); background: var(--tint); } }
+/* The chosen kind: a bold red ring, red label, a red wash */
+.dc-chips button.is-on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); background: var(--tint); }
+.dc-chips button.is-on sup { color: var(--accent); }
+.dc-search-btn kbd { font: 9px/1 var(--mono); padding: 3px 5px; border: 1px solid var(--line-strong); border-radius: 3px; }
+.dc-mode { display: inline-flex; }
+.dc-mode button { border-radius: 0; }
+.dc-mode button:first-child { border-radius: 999px 0 0 999px; }
+.dc-mode button:last-child { border-radius: 0 999px 999px 0; margin-left: -1px; }
+.dc-mode button.is-on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.dc-lang { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-strong); background-color: var(--bg); color: var(--fg); cursor: pointer; font: 10px/1 var(--mono); }
+@media (hover: hover) { .dc-lang:hover { background-color: var(--fg); color: var(--bg); } }
+
+/* ---------- The two bars, and how they fold into circles ----------
+   Scrolled down the list, each bar folds into a circle against its own edge (left bar to the left, right
+   bar to the right); pointing at a circle (or tapping it) opens it again. The fold is one movement:
+     1. the separate buttons become one pill: their own outlines fade while the pill's outline and shadow
+        come in around them;
+     2. the pill draws in towards its edge until only a circle is left;
+     3. that circle hands over to the folded circle (the same size, in the same place) underneath.
+   Scrolling back up plays it backwards. Nothing jumps: the bar keeps its place and size the whole time,
+   and the buttons keep their spacing. */
+.dc { --pod-t: 0.6s; --pod-ease: cubic-bezier(0.65, 0, 0.35, 1); }
+.dc-pod { position: relative; display: flex; align-items: center; min-height: 40px; }
+/* The bar: a pill whose outline is there but clear until it folds */
+.dc-pod__bar { position: relative; z-index: 2; gap: 4px; padding: 3px; white-space: nowrap; border-radius: 999px; border: 1px solid transparent; background-color: transparent; box-shadow: 0 14px 40px -14px rgba(0, 0, 0, 0);
+  clip-path: inset(0 0 0 0 round 20px);
+  transition: opacity 0.1s linear, clip-path var(--pod-t) var(--ease-out), border-color 0.25s, background-color 0.25s, box-shadow 0.25s; }
+.dc-lang { transition: border-color 0.25s, background-color 0.25s, color 0.25s; }
+/* Unfolding (just back at the top; home.js sets this for a moment): show at once, open out, and only then
+   let the pill dissolve back into separate buttons */
+.dc.is-unfolding .dc-pod__bar { transition: opacity 0.1s linear, clip-path var(--pod-t) var(--ease-out) 0.05s, border-color 0.3s ease calc(var(--pod-t) - 0.1s), background-color 0.3s ease calc(var(--pod-t) - 0.1s), box-shadow 0.3s ease calc(var(--pod-t) - 0.1s); }
+.dc.is-unfolding .dc-pod__bar :is(.dc-chips button, .dc-search-btn, .dc-mode button, .dc-lang) { transition: border-color 0.3s ease calc(var(--pod-t) - 0.1s), background-color 0.3s ease calc(var(--pod-t) - 0.1s), color 0.25s, box-shadow 0.3s ease calc(var(--pod-t) - 0.1s); }
+/* The folded circle sits under the bar's end, hidden until the bar has folded into it */
+.dc-pod__dot { position: absolute; top: 0; z-index: 1; display: grid; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--bg) 92%, transparent); cursor: pointer;
+  grid-template-columns: repeat(2, 5px); gap: 5px; place-content: center; opacity: 0; pointer-events: none; transition: opacity 0.1s linear; }
+.dc-pod--left .dc-pod__dot { left: 0; }
+.dc-pod--right .dc-pod__dot { right: 0; }
+.dc-pod__dot i { width: 5px; height: 5px; border-radius: 50%; background: var(--fg); opacity: 0.55; transition: background-color 0.25s, opacity 0.25s; }
+.dc-pod__dot i.is-on { background: var(--accent); opacity: 1; }
+.dc-pod__dot--more { grid-template-columns: repeat(3, 4px); gap: 4px; }
+.dc-pod__dot--more i { width: 4px; height: 4px; opacity: 0.8; }
+
+/* Folded: the pill's outline in, the buttons' own out, then drawn in to a circle, then the circle takes over */
+.dc.is-compact .dc-pod { pointer-events: none; }
+.dc.is-compact .dc-pod__dot { opacity: 1; pointer-events: auto; transition: opacity 0.15s linear calc(var(--pod-t) + 0.1s); }
+.dc.is-compact .dc-pod__bar { border-color: var(--line-strong); background-color: color-mix(in srgb, var(--bg) 92%, transparent); box-shadow: 0 14px 40px -14px rgba(0, 0, 0, 0.28);
+  opacity: 0; pointer-events: none;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, clip-path var(--pod-t) var(--pod-ease) 0.15s, opacity 0.15s linear calc(var(--pod-t) + 0.15s); }
+.dc.is-compact .dc-pod--left .dc-pod__bar { clip-path: inset(0 calc(100% - 40px) 0 0 round 20px); }
+.dc.is-compact .dc-pod--right .dc-pod__bar { clip-path: inset(0 0 0 calc(100% - 40px) round 20px); }
+.dc.is-compact .dc-pod__bar :is(.dc-chips button, .dc-search-btn, .dc-mode button, .dc-lang) { transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s, box-shadow 0.25s ease; }
+/* Opened from its circle: out at once to full length; closing again is the same, backwards */
+.dc.is-compact .dc-pod:is(:hover, .is-open, :has(:focus-visible)) .dc-pod__bar { opacity: 1; pointer-events: auto; clip-path: inset(0 0 0 0 round 20px);
+  transition: clip-path var(--pod-t) var(--ease-out), opacity 0.1s linear; }
+.dc.is-compact .dc-pod:is(:hover, .is-open, :has(:focus-visible)) .dc-pod__dot { opacity: 0; pointer-events: none; transition: opacity 0.1s linear; }
+/* Inside the pill: no boxes of their own, a red wash under the one you point at */
+.dc.is-compact .dc-pod__bar :is(.dc-chips button, .dc-search-btn, .dc-mode button) { border-color: transparent; background-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (hover: hover) { .dc.is-compact .dc-pod__bar :is(.dc-chips button, .dc-search-btn, .dc-mode button:not(.is-on)):hover { background-color: var(--tint); color: var(--accent); } }
+.dc.is-compact .dc-chips button.is-on { color: var(--accent); background-color: var(--tint); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.dc.is-compact .dc-mode button.is-on { background-color: var(--fg); color: var(--bg); }
+.dc.is-compact .dc-lang { border-color: transparent; }
+@media (hover: hover) { .dc.is-compact .dc-lang:hover { background-color: var(--fg); color: var(--bg); } }
+
+.dc-map { left: clamp(16px, 2.4vw, 32px); bottom: 26px; width: var(--mw); height: var(--mh); padding: 0; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: pointer; overflow: hidden; box-sizing: content-box; }
+.dc-map__in { position: absolute; inset: 0; }
+.dc-map__in i { position: absolute; width: 4px; height: 4px; translate: -50% -50%; background: var(--muted); }
+.dc-map__in i.is-c { width: 8px; height: 6px; background: var(--fg); }
+.dc-map__in i.is-l { width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }
+.dc-map__view { position: absolute; left: 0; top: 0; border: 1px solid var(--accent); background: var(--tint); }
+.dc-hint { position: absolute; right: clamp(16px, 2.4vw, 32px); bottom: 30px; z-index: 5; margin: 0; font: 10px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); pointer-events: none; text-align: right; max-width: 290px; padding: 8px 12px; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.dc-hint [lang='zh-CN'] { font-family: var(--sans); }
+
+/* ---------- List, straight on the sanded paper ---------- */
+.dc-list::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--paper); background-blend-mode: var(--paper-mix); transition: background-color 0.3s; }
+/* The page fades out under the bars at the top: the same paper, masked */
+.dc.is-list::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 150px; z-index: 40; pointer-events: none; background: var(--paper); background-blend-mode: var(--paper-mix);
+  -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+html:has(.dc.is-list) { background: var(--board); }
+.dc-list { padding: 196px clamp(16px, 2.4vw, 32px) 120px; }
+.dc-board { display: grid; gap: 64px; max-width: 1240px; margin: 0 auto; padding: 0 clamp(4px, 3vw, 56px); }
+.dc-list section { scroll-margin-top: 150px; }
+/* The rule under a kind's name belongs to the heading, so it leaves with it */
+.dc-list h2 { margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--line-strong); display: flex; align-items: baseline; gap: 14px; font-weight: 400; }
+.dc-list h2 .dc-hand { font-size: 56px; }
+.dc-list h2 span:not(.dc-hand) { font: 600 18px/1 var(--sans); color: var(--muted); }
+.dc-list h2 sup { font: 11px/1 var(--mono); color: var(--accent); }
+.dc-list ul { list-style: none; margin: 0; padding: 0; }
+/* A row: number, name, the piece's own cover, its title, minutes to read, date */
+.dc-row { display: grid; grid-template-columns: 34px minmax(0, 250px) 56px minmax(0, 1fr) 52px 78px; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); align-items: center; color: var(--fg); }
+.dc-row__no { font: 11px/1 var(--mono); color: var(--accent); }
+.dc-row__name { font: 700 15px/1.15 var(--label); text-transform: uppercase; transition: color 0.25s; }
+.dc-row__dish { width: 56px; }
+.dc-row__title { font: 400 16px/1.5 var(--serif); color: var(--ink); }
+.dc-row__min, .dc-row__date { font: 11px/1 var(--mono); color: var(--muted); text-align: right; }
+@media (hover: hover) { .dc-row:hover .dc-row__name { color: var(--accent); } }
+
+/* ---------- Search palette ---------- */
+.dc-palette { position: fixed; inset: 0; z-index: 95; display: grid; place-items: start center; padding-top: 18vh; background: color-mix(in srgb, var(--bg) 40%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.25s; }
+.dc-palette.is-open { opacity: 1; }
+.dc-palette__box { width: min(560px, 92vw); background: var(--bg); border: 1px solid var(--line-strong); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.3); translate: 0 10px; transition: translate 0.4s var(--ease-out); }
+.dc-palette.is-open .dc-palette__box { translate: 0 0; }
+.dc-palette input { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 20px 22px; font: 400 20px/1.2 var(--serif); color: var(--fg); outline: none; caret-color: var(--accent); }
+.dc-palette ul { list-style: none; margin: 0; padding: 8px; max-height: 50vh; overflow: auto; }
+.dc-palette li { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: baseline; padding: 11px 14px; cursor: pointer; font: 10px/1 var(--mono); color: var(--muted); }
+.dc-palette li b { font: 700 14px/1.1 var(--label); text-transform: uppercase; color: var(--fg); }
+.dc-palette li em { font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; }
+.dc-palette li em [lang='zh-CN'] { font-family: var(--sans); }
+.dc-palette li.is-on { background: var(--tint); }
+.dc-palette li.is-on b { color: var(--accent); }
+.dc-palette li.is-none { cursor: default; font-family: var(--serif); font-size: 14px; }
+.dc-palette p { margin: 0; padding: 12px 22px; border-top: 1px solid var(--line); font: 10px/1 var(--mono); color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.dc-palette p [lang='zh-CN'] { font-family: var(--sans); margin-right: 10px; }
+.dc-palette kbd { padding: 3px 5px; border: 1px solid var(--line-strong); border-radius: 3px; font: 9px/1 var(--mono); }
+
+@media (max-width: 760px) {
+  .dc-view { height: 86svh; }
+  .dc-hud--top { top: 86px; }
+  .dc:not(.is-list) .dc-chips { display: none; }
+  .dc-search-btn kbd { display: none; }
+  .dc-cover__box { width: 300px; padding: 24px; }
+  .dc-cover h1 { font-size: 86px; }
+  .dc-map { display: none; }
+  .dc-hint { left: 16px; right: 16px; text-align: center; max-width: none; bottom: 14px; }
+  .dc-row { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: 'dish name' 'dish title' 'dish min'; gap: 4px 14px; }
+  .dc-row__dish { grid-area: dish; width: 44px; }
+  .dc-row__name { grid-area: name; }
+  .dc-row__title { grid-area: title; font-size: 14px; }
+  .dc-row__min { grid-area: min; text-align: left; margin-top: 3px; }
+  .dc-row__no, .dc-row__date { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .dc * { transition: none !important; animation: none !important; } }
+.dc-list[hidden], .dc-palette[hidden] { display: none; }

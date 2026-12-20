@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="Lab | Your Name" data-title-zh="Lab | Your Name">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab | Your Name</title>
+<meta name="description" content="Tests and experiments, written up with the data.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lab | Your Name">
+<meta property="og:description" content="Tests and experiments, written up with the data.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+<!-- Fonts: self-hosted (scripts/fetch-fonts.py) -->
+<link rel="stylesheet" href="/fonts/lab-home.css">
+<script>
+  // Before first paint: theme (same key as the homepage) and language (English unless ?lang=zh or a saved choice says otherwise).
+  (function () {
+    var root = document.documentElement, t, l;
+    try { t = localStorage.theme; l = localStorage.labLang; } catch (e) {}
+    if (t !== 'light') root.classList.add('dark');
+    var q = new URLSearchParams(location.search).get('lang');
+    var lang = q === 'zh' || q === 'en' ? q : (l === 'zh' ? 'zh' : 'en');
+    root.setAttribute('data-lang', lang);
+    root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    // A cross-fade the browser decides to skip (hidden tab, reduced motion) is not an error
+    ['pageswap', 'pagereveal'].forEach(function (type) {
+      window.addEventListener(type, function (e) {
+        if (e.viewTransition) ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { if (e.viewTransition[k]) e.viewTransition[k].catch(function () {}); });
+      });
+    });
+  })();
+</script>
+<link rel="stylesheet" href="/lab/lab.css">
+<link rel="stylesheet" href="/lab/home.css">
+<!-- Pages get ready in the background: the homepage, and a piece once the pointer rests on it
+     (by the time the exit has played it is there, so it opens at once). -->
+<link rel="prefetch" href="/">
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/"},"eagerness":"moderate"},{"where":{"href_matches":"/lab/*/"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<header class="nav">
+  <a class="nav__mark" href="/" aria-label="Your Name, home">Your Name</a>
+  <nav class="nav__items">
+    <a href="/">Home</a><a href="/lab/" class="is-here">Lab</a>
+    <button type="button" data-theme-toggle aria-label="Toggle theme"></button>
+  </nav>
+</header>
+<!-- The canvas and the list are drawn by home.js from articles.ts -->
+<main id="lab-home">
+  <noscript>
+    <section style="padding: 140px 24px 80px; max-width: 760px; margin: 0 auto; font-family: var(--serif);">
+      <h1 style="font: 900 72px/0.9 var(--label);">LAB</h1>
+      <ul style="list-style: none; padding: 0; display: grid; gap: 18px;">
+        <li><a href="/lab/agent-harness-evals/">Harness evals, end to end — Testing an agent harness</a></li>
+        <li><a href="/lab/wechat-xiaowei/">Xiaowei, half done — WeChat’s Xiaowei, tested</a></li>
+        <li><a href="/lab/world-labs-atlas/">Atlas, in the middle — World Labs’ Atlas, tested</a></li>
+        <li><a href="/lab/voice-input-six-apps/">WeType, free and first — Six dictation apps, same recordings</a></li>
+        <li><a href="/lab/opus-video-making/">It can see now — Where Opus 5.5’s eye for video comes from: it learned to look at what it renders</a></li>
+      </ul>
+    </section>
+  </noscript>
+</main>
+<script type="module" src="/lab/lab.js"></script>
+<script type="module" src="/lab/home.js"></script>
+</body>
+</html>

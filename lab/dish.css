@@ -1,0 +1,234 @@
+/*
+ * The "dish": a round Lab cover. Shared by the homepage (React) and the static Lab pages.
+ * A cover is line art in two mask layers (ink + accent), so it follows the light/dark theme.
+ *
+ * Hover inverts the dish, like the round social buttons on the homepage: a filled disc grows from the
+ * centre, and the ink turns to paper colour as it does. The ink is a plain colour (the text colour,
+ * so black on paper and white at night), never a blend mode: Safari does not always apply
+ * mix-blend-mode inside a composited layer, and then the art showed white on the white dish.
+ */
+.dish {
+  --dish-paper: #F9F7F2;
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: var(--dish-paper); /* older browsers without color-mix */
+  background: color-mix(in srgb, var(--dish-paper) 92%, transparent);
+  flex: none;
+  isolation: isolate; /* the ink blends against the dish only, never the page behind it */
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+html.dark .dish { --dish-paper: #121212; }
+
+/* The filled disc that wipes in from the centre on hover */
+.dish::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(0);
+  transition: transform 0.38s cubic-bezier(0.3, 0.7, 0.2, 1);
+  will-change: transform;
+}
+
+.dish__art { position: absolute; inset: 9%; }
+.dish__ink,
+.dish__accent {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+/* Ink: the text colour; paper colour once the disc has covered it (set with the hover rules below) */
+.dish { --dish-ink: currentColor; --dish-back: var(--dish-paper); } /* back: what is drawn on top of ink */
+.dish__ink { background: var(--dish-ink); }
+.dish__accent { background: #FF4D4D; }
+
+/* A dish that takes its size from the rows it spans: as tall as its (position: relative) parent,
+   as wide as it is tall, pinned to the parent's right edge. Used by the homepage from 768px up. */
+@media (min-width: 768px) {
+  .dish.dish--span { position: absolute; top: 0; bottom: 0; right: 0; height: 100%; width: auto; }
+  /* Capped by the page (see Lab.tsx) when the rows get too tall; it then sits centred on them */
+  .dish.dish--span { max-height: var(--dish-max, none); margin: auto 0; }
+}
+
+/* A photo or generated image can stand in for line art. */
+.dish__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+.dish-link:hover .dish,
+.dish-link:focus-visible .dish { transform: scale(1.05); }
+.dish-link:hover .dish::before,
+.dish-link:focus-visible .dish::before { transform: scale(1); }
+/* The ink turns paper colour as the disc reaches it (the disc takes 0.38s from the centre) */
+.dish-link:hover .dish,
+.dish-link:focus-visible .dish { --dish-ink: var(--dish-paper); --dish-back: currentColor; }
+.dish__ink, .dish__logo i, .dish__wave i { transition-property: transform, background-color; transition-duration: 1.2s, 0.22s; transition-delay: 0s, 0.1s; }
+.dish-link:hover .dish__ink, .dish-link:hover .dish__accent,
+.dish-link:focus-visible .dish__ink, .dish-link:focus-visible .dish__accent { animation: dish-turn 3.2s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+/* The art turns 40°, rests, turns back, rests; repeats while pointed at */
+@keyframes dish-turn { 0%, 100% { transform: rotate(0); } 40%, 50% { transform: rotate(40deg); } 90% { transform: rotate(0); } }
+.dish-link:focus-visible { outline: 1.5px solid #FF4D4D; outline-offset: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dish, .dish::before, .dish__ink, .dish__accent { transition: none; }
+  .dish-link:hover .dish, .dish-link:hover .dish__ink, .dish-link:hover .dish__accent { transform: none; animation: none; }
+}
+
+/* Every hover animation in a dish loops for as long as the pointer stays on it (new faces too). */
+
+/* A dish can carry the product's own face instead of line art. Xiaowei's icon is two upright green ovals,
+   its "little eyes"; they blink twice when the dish is pointed at. */
+.dish__eyes { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12%; }
+.dish__eyes i { width: 15%; height: 27%; border-radius: 50%; background: #07C160; transform-origin: 50% 55%; }
+.dish-link:hover .dish__eyes i,
+.dish-link:focus-visible .dish__eyes i { animation: dish-blink 2.2s ease-in-out 0.12s infinite; }
+/* A double blink, then eyes open for a while; repeats while pointed at */
+@keyframes dish-blink { 0%, 9.6%, 19.2%, 100% { transform: scaleY(1); } 4.8%, 14.4% { transform: scaleY(0.12); } }
+@media (prefers-reduced-motion: reduce) { .dish-link:hover .dish__eyes i { animation: none; } }
+
+/* The reviewed product's own mark, drawn like the ink layer (so the wipe inverts it). On hover it turns
+   in 3D, like a camera orbiting it: World Labs makes worlds you move a camera through.
+   */
+.dish__logo { position: absolute; inset: 27% 25% 25% 27%; }
+.dish__logo i { position: absolute; inset: 0; background: var(--dish-ink);
+  -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
+.dish-link:hover .dish__logo i,
+.dish-link:focus-visible .dish__logo i { animation: dish-orbit 2.1s cubic-bezier(0.45, 0, 0.25, 1) 0.08s infinite; }
+/* One orbit, then a short rest facing front; repeats while pointed at */
+@keyframes dish-orbit {
+  0%, 72%, 100% { transform: perspective(180px) rotateY(0) rotateX(0); }
+  27% { transform: perspective(180px) rotateY(-48deg) rotateX(14deg) scale(0.94); }
+  52% { transform: perspective(180px) rotateY(34deg) rotateX(-8deg) scale(0.97); }
+}
+
+/* Voice input: a level meter, the bars a voice keyboard shows while you talk. Still at rest; on hover it
+   "hears" you and the bars move. 'wave' is the bars alone (the middle one red); 'wave-mic' has the
+   microphone in the middle, three bars each side (six apps). */
+.dish__wave { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5%; }
+.dish__wave i { flex: none; width: 5.5%; height: calc(var(--h, 20) * 1%); border-radius: 99px; background: var(--dish-ink);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease 0.1s; }
+.dish__wave i:nth-child(1) { --h: 13; --t: 0.52s; --dl: -0.1s; }
+.dish__wave i:nth-child(2) { --h: 27; --t: 0.44s; --dl: -0.3s; }
+.dish__wave i:nth-child(3) { --h: 19; --t: 0.6s; --dl: -0.2s; }
+.dish__wave i:nth-child(4) { --h: 46; --t: 0.48s; --dl: -0.05s; background: #FF4D4D; }
+.dish__wave i:nth-child(5) { --h: 31; --t: 0.56s; --dl: -0.4s; }
+.dish__wave i:nth-child(6) { --h: 38; --t: 0.42s; --dl: -0.25s; }
+.dish__wave i:nth-child(7) { --h: 15; --t: 0.5s; --dl: -0.15s; }
+/* With the microphone: bars shorter than the mic, tallest next to it, quieter outward */
+.dish__wave--mic { gap: 3.6%; }
+.dish__wave--mic i { width: 4.4%; }
+.dish__wave--mic i:nth-of-type(1), .dish__wave--mic i:nth-of-type(6) { --h: 12; }
+.dish__wave--mic i:nth-of-type(2), .dish__wave--mic i:nth-of-type(5) { --h: 21; }
+.dish__wave--mic i:nth-of-type(3), .dish__wave--mic i:nth-of-type(4) { --h: 31; }
+.dish__mic { position: relative; flex: none; width: 31%; height: 31%; margin: 0 1%; }
+/* Two layers: the red capsule, and the stand in ink */
+.dish__mic svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dish__mic svg:first-child { fill: #FF4D4D; }
+.dish__mic svg + svg { fill: none; stroke: var(--dish-ink); stroke-width: 2; stroke-linecap: round; transition: stroke 0.22s ease 0.1s; }
+.dish-link:hover .dish__wave i,
+.dish-link:focus-visible .dish__wave i { animation: dish-talk var(--t, 0.5s) ease-in-out var(--dl, 0s) infinite alternate; }
+@keyframes dish-talk { from { transform: scaleY(0.35); } to { transform: scaleY(1.3); } }
+/* Scaled layer by layer: a transform on the wrapper would cut the stand off from the dish it inverts against */
+.dish-link:hover .dish__mic svg,
+.dish-link:focus-visible .dish__mic svg { animation: dish-mic 1.1s ease-in-out infinite alternate; }
+@keyframes dish-mic { to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .dish-link:hover .dish__logo i, .dish-link:hover .dish__wave i, .dish-link:hover .dish__mic svg { animation: none; }
+}
+
+/* 'runs': pass^k in miniature. Dot = a run that came out right, ring = one that didn't; the red row is right
+   every time. Pointed at, the runs replay left to right, on loop. */
+.dish__runs { position: absolute; inset: 27% 21%; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); place-items: center; }
+.dish__runs i { width: 70%; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--dish-ink); opacity: 0.45; transition: background-color 0.22s ease 0.1s, box-shadow 0.22s ease 0.1s; }
+.dish__runs i.is-ok { background: var(--dish-ink); box-shadow: none; opacity: 0.9; }
+.dish__runs i.is-all { background: #FF4D4D; box-shadow: none; opacity: 1; }
+.dish-link:hover .dish__runs i,
+.dish-link:focus-visible .dish__runs i { animation: dish-run 1.8s cubic-bezier(0.34, 1.6, 0.64, 1) calc(var(--c) * 0.14s) infinite; }
+@keyframes dish-run { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .dish-link:hover .dish__runs i { animation: none; } }
+
+/* Claude's own mark: the orange spark. It keeps its colour when the disc fills, like Xiaowei's green eyes,
+   and on hover it spins a quarter-turn at a time with a short rest between, for as long as it is pointed at. */
+.dish__spark { position: absolute; inset: 24%; background: #D97757;
+  -webkit-mask: url(/lab/logos/claude.svg) center / contain no-repeat; mask: url(/lab/logos/claude.svg) center / contain no-repeat;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.dish-link:hover .dish__spark,
+.dish-link:focus-visible .dish__spark { animation: dish-spark 4.8s cubic-bezier(0.65, 0, 0.25, 1) 0.1s infinite; }
+@keyframes dish-spark {
+  0% { transform: rotate(0) scale(1); }
+  17% { transform: rotate(90deg) scale(0.9); }
+  25% { transform: rotate(90deg) scale(1); }
+  42% { transform: rotate(180deg) scale(0.9); }
+  50% { transform: rotate(180deg) scale(1); }
+  67% { transform: rotate(270deg) scale(0.9); }
+  75% { transform: rotate(270deg) scale(1); }
+  92% { transform: rotate(360deg) scale(0.9); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .dish-link:hover .dish__spark { animation: none; } }
+
+/* 'typing': a chat bubble with three dots, the middle one red, for a piece on assistants you text with.
+   Pointed at, the dots type, on loop. The bubble is a ring in ink with a small tail at the lower left. */
+.dish__typing { position: absolute; left: 22%; right: 22%; top: 31%; height: 33%; display: flex; align-items: center; justify-content: center; gap: 11%;
+  border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--dish-ink); transition: box-shadow 0.22s ease 0.1s; }
+.dish__typing::after { content: ''; position: absolute; left: 13%; bottom: -15%; width: 16%; aspect-ratio: 1; border-radius: 0 0 0 100%;
+  box-shadow: inset 1.5px -1.5px 0 0 var(--dish-ink); transform: rotate(8deg); transition: box-shadow 0.22s ease 0.1s; }
+.dish__typing i { width: 11%; aspect-ratio: 1; border-radius: 50%; background: var(--dish-ink); transition: background-color 0.22s ease 0.1s; }
+.dish__typing i:nth-child(2) { background: #FF4D4D; }
+.dish-link:hover .dish__typing i,
+.dish-link:focus-visible .dish__typing i { animation: dish-type 1.1s ease-in-out infinite; }
+.dish__typing i:nth-child(2) { animation-delay: 0.15s !important; }
+.dish__typing i:nth-child(3) { animation-delay: 0.3s !important; }
+@keyframes dish-type { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-55%); } }
+@media (prefers-reduced-motion: reduce) { .dish-link:hover .dish__typing i { animation: none; } }
+
+/* 'feed': a phone, for the piece on Douyin's interest cards. One thing fills the screen at a time, as in the app:
+   at rest the card, red, with a finger tapping it. Pointed at, the finger taps, the feed swipes to a video (a person,
+   in lines), then on to the next card, on loop. The card is drawn again at the end, so the loop has no seam.
+   Shown from 44px to 300px wide: below 110px (a container query) the phone is wider and loses its fine parts. */
+.dish__feed { position: absolute; inset: 0; container-type: size; }
+.dish__feed > b { position: absolute; left: 31%; right: 31%; top: 15%; bottom: 15%; border-radius: 6.4cqw; overflow: hidden;
+  border: 1.2cqw solid var(--dish-ink); background: var(--dish-ink); transition: border-color 0.22s ease 0.1s, background-color 0.22s ease 0.1s; }
+.dish__feed > b > span { position: absolute; inset: 0; display: block; }
+.dish__feed i { position: absolute; left: 0; right: 0; top: 0; height: 100%; overflow: hidden; border-radius: 4.6cqw; }
+.dish__feed i:nth-child(2) { top: 100%; }
+.dish__feed i:nth-child(3) { top: 200%; }
+.dish__feed i.is-c { background: #FF4D4D; }
+/* A finger, and the ring its tap sends out (centred on the fingertip) */
+.dish__feed i.is-c::after { content: ''; position: absolute; left: 50%; top: 57%; width: 25cqw; height: 25cqw; margin: -12.5cqw 0 0 -12.5cqw; background: #fff; transform-origin: 45% 12%;
+  -webkit-mask: var(--hand) center / contain no-repeat; mask: var(--hand) center / contain no-repeat;
+  --hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 12.6V4.5a1.75 1.75 0 0 1 3.5 0V10l5.2 1.1a2.6 2.6 0 0 1 2 3l-.7 4.2A3.3 3.3 0 0 1 15.8 21h-4.2a3.3 3.3 0 0 1-2.5-1.1l-4.3-4.9a1.6 1.6 0 0 1 2.2-2.3z'/%3E%3C/svg%3E"); }
+.dish__feed i.is-c::before { content: ''; position: absolute; left: 50%; top: 57%; width: 14cqw; height: 14cqw; margin: -16.2cqw 0 0 -8.3cqw; border-radius: 50%; border: 1.2cqw solid #fff; box-sizing: border-box; opacity: 0.75; }
+/* The video: head and shoulders, in the site's vertical lines */
+.dish__feed i.is-v { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--dish-back) 30%, transparent) 0 0.5cqw, transparent 0.5cqw 2.1cqw); }
+.dish__feed i.is-v::before, .dish__feed i.is-v::after { content: ''; position: absolute; left: 50%; translate: -50% 0; background: repeating-linear-gradient(90deg, var(--dish-back) 0 1.45cqw, transparent 1.45cqw 2.1cqw); }
+.dish__feed i.is-v::before { top: 27%; width: 14.7cqw; height: 14.7cqw; border-radius: 50%; }
+.dish__feed i.is-v::after { top: 56%; bottom: -4%; width: 27.3cqw; border-radius: 13cqw 13cqw 0 0; }
+@container (max-width: 110px) {
+  .dish__feed > b { left: 29%; right: 29%; top: 17%; bottom: 17%; border-radius: 10cqw; border-width: 3cqw; }
+  .dish__feed i { border-radius: 6cqw; }
+  .dish__feed i.is-c::before { display: none; }
+  .dish__feed i.is-c::after { top: 52%; width: 30cqw; height: 30cqw; margin: -15cqw 0 0 -15cqw; }
+  .dish__feed i.is-v { background: none; }
+  .dish__feed i.is-v::before, .dish__feed i.is-v::after { background: var(--dish-back); }
+}
+.dish-link:hover .dish__feed > b > span,
+.dish-link:focus-visible .dish__feed > b > span { animation: dish-swipe 3.6s cubic-bezier(0.55, 0, 0.2, 1) 0.15s infinite; }
+.dish-link:hover .dish__feed i.is-c::after,
+.dish-link:focus-visible .dish__feed i.is-c::after { animation: dish-tap 3.6s ease-out 0.15s infinite; }
+.dish-link:hover .dish__feed i.is-c::before,
+.dish-link:focus-visible .dish__feed i.is-c::before { animation: dish-ring 3.6s ease-out 0.15s infinite; }
+@keyframes dish-swipe {
+  0%, 30% { transform: translateY(0); }
+  46%, 74% { transform: translateY(-100%); }
+  90%, 100% { transform: translateY(-200%); }
+}
+@keyframes dish-tap { 0%, 3%, 20%, 100% { scale: 1; } 10% { scale: 0.8; } }
+@keyframes dish-ring { 0%, 9% { scale: 1; opacity: 0.75; } 10% { scale: 0.5; opacity: 1; } 27% { scale: 2.1; opacity: 0; } 28%, 60% { scale: 1; opacity: 0; } 61%, 100% { scale: 1; opacity: 0.75; } }
+@media (prefers-reduced-motion: reduce) { .dish-link:hover .dish__feed > b > span, .dish-link:hover .dish__feed i::before, .dish-link:hover .dish__feed i::after { animation: none !important; } }
